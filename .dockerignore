@@ -1,0 +1,11 @@
+node_modules
+dist
+.angular
+.git
+backend/bin
+backend/obj
+docs
+kit-backend
+Kit_Backend_PelucheLand
+*.zip
+*.pdf

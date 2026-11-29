@@ -46,3 +46,8 @@ Thumbs.db
 # Doublons du kit backend (le contenu est dans kit-backend/)
 /Kit_Backend_PelucheLand/
 /Kit_Backend_PelucheLand.zip
+
+# Compilation du backend
+/backend/bin/
+/backend/obj/
+/backend/appsettings.Local.json

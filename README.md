@@ -3,15 +3,30 @@
 Projet universitaire **M1-RSE** (Université d'Alger) : une boutique de peluches en ligne construite
 comme un **système distribué** :
 
-- un **frontend** Angular (ce dépôt) ;
-- **3 serveurs d'application** derrière un **load balancer** HAProxy avec contrôles de santé ;
+- un **frontend** Angular ;
+- **3 serveurs d'application** (backend ASP.NET Core 10) derrière un **load balancer** HAProxy avec contrôles de santé ;
 - une **base de données répliquée** MariaDB (principale + réplique) avec **bascule automatique**.
 
 Le catalogue compte **191 peluches** dans 14 catégories (ours, lapins, Genshin Impact, Pokémon,
 League of Legends, Overwatch, anime, webtoon…), chacune avec sa photo.
 
-Le backend (ASP.NET Core 10 + MariaDB) est dans un dépôt séparé :
-<https://github.com/rryyyymmmmmmmm/OnlineShopAssignementBackend>
+**Tout est dans ce dépôt :**
+
+| Dossier | Contenu |
+|---|---|
+| `src/`, `public/` | le site Angular (front) |
+| [`backend/`](backend) | le backend .NET + MariaDB (copie corrigée du [dépôt de l'équipe backend](https://github.com/rryyyymmmmmmmm/OnlineShopAssignementBackend), voir [`backend/CHANGEMENTS.md`](backend/CHANGEMENTS.md)) |
+| [`docker-compose.yml`](docker-compose.yml), [`docker/`](docker) | **toute l'architecture sur un seul PC avec Docker** (7 conteneurs) |
+| [`TESTS.md`](TESTS.md) | **faire les 3 tests du sujet depuis son PC** |
+| [`infra/`](infra) | reconstruire l'infrastructure **Proxmox** de zéro (HAProxy, app, db, création des conteneurs) |
+| [`deploy/`](deploy) | nginx du front + scripts de bascule automatique de la base |
+
+> 🚀 **Pour tout tester sur votre PC :** installez Docker Desktop, puis
+> `git clone https://github.com/youyoufanatic/pelucheland.git`, `cd pelucheland`,
+> `docker compose up -d --build` → <http://localhost:8080>. Détails dans [`TESTS.md`](TESTS.md).
+>
+> ⚠️ La version Docker vient d'être ajoutée et est **en cours de vérification** : si quelque chose
+> ne démarre pas, signalez-le (onglet *Issues*). La version Proxmox, elle, a été testée.
 
 ---
 

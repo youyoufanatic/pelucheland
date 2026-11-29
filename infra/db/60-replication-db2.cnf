@@ -1,0 +1,8 @@
+# /etc/mysql/mariadb.conf.d/60-replication.cnf sur db2 (192.168.100.206)
+[mysqld]
+bind-address  = 0.0.0.0
+server-id     = 2
+log_bin       = mysql-bin
+binlog_format = ROW
+# Toujours en lecture seule au démarrage : db-auto (deploy/ha) décide du rôle
+read_only     = 1

@@ -1,0 +1,13 @@
+# /etc/systemd/system/backend.service — sur app1, app2 et app3
+[Unit]
+Description=Backend Online Shop
+After=network.target
+
+[Service]
+WorkingDirectory=/opt/backend
+EnvironmentFile=/etc/backend.env
+ExecStart=/usr/local/bin/dotnet /opt/backend/OnlineShopAssignement.dll
+Restart=always
+
+[Install]
+WantedBy=multi-user.target

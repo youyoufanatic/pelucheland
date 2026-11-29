@@ -20,25 +20,36 @@
 #  accepter d'écritures avant que ce script ait décidé de son rôle.
 # =====================================================================
 
-ME=$(hostname -I | awk '{print $1}')
-if [ "$ME" = "192.168.100.205" ]; then PEER=192.168.100.206; else PEER=192.168.100.205; fi
+# Réglages : par défaut ceux de Proxmox ; la version Docker les fournit par variables d'environnement.
+#   SELF / PEER         : adresse (ou nom) de cette base et de l'autre base
+#   FIRST_PRIMARY       : la base qui devient principale en cas d'égalité (installation neuve)
+#   MONITOR_USER / _PASSWORD, REPL_USER / _PASSWORD : comptes MariaDB utilisés
+#   (pour la base locale, le client lit MYSQL_PWD si l'accès root par socket n'est pas possible)
+ME=${SELF:-$(hostname -I | awk '{print $1}')}
+if [ -z "$PEER" ]; then
+  if [ "$ME" = "192.168.100.205" ]; then PEER=192.168.100.206; else PEER=192.168.100.205; fi
+fi
+FIRST_PRIMARY=${FIRST_PRIMARY:-192.168.100.205}
+MONITOR_USER=${MONITOR_USER:-monitor}; MONITOR_PASSWORD=${MONITOR_PASSWORD:-monitor123}
+REPL_USER=${REPL_USER:-replicator}; REPL_PASSWORD=${REPL_PASSWORD:-repl123}
+SQL=$(command -v mysql || command -v mariadb)
 MAX_FAILS=3
 fails=0
 both_ro=0
 
 log() { echo "$*"; }
-local_ro() { mysql -N -e "SELECT @@read_only" 2>/dev/null; }
-peer_ro() { mysql -h "$PEER" -u monitor -pmonitor123 --connect-timeout=2 -N -e "SELECT @@read_only" 2>/dev/null; }
-master_host() { mysql -e "SHOW SLAVE STATUS\G" 2>/dev/null | awk '/Master_Host:/ {print $2}'; }
+local_ro() { $SQL -N -e "SELECT @@read_only" 2>/dev/null; }
+peer_ro() { MYSQL_PWD= $SQL -h "$PEER" -u "$MONITOR_USER" -p"$MONITOR_PASSWORD" --connect-timeout=2 -N -e "SELECT @@read_only" 2>/dev/null; }
+master_host() { $SQL -e "SHOW SLAVE STATUS\G" 2>/dev/null | awk '/Master_Host:/ {print $2}'; }
 
 promote() {
   log "BASCULE : je deviens la base PRINCIPALE (j'accepte les ecritures)"
-  mysql -e "STOP SLAVE; RESET SLAVE ALL; SET GLOBAL read_only = 0;"
+  $SQL -e "STOP SLAVE; RESET SLAVE ALL; SET GLOBAL read_only = 0;"
 }
 
 follow() {
   log "Je deviens la REPLIQUE de $PEER"
-  mysql -e "STOP SLAVE; CHANGE MASTER TO MASTER_HOST='$PEER', MASTER_USER='replicator', MASTER_PASSWORD='repl123', MASTER_USE_GTID=current_pos; START SLAVE;"
+  $SQL -e "STOP SLAVE; CHANGE MASTER TO MASTER_HOST='$PEER', MASTER_USER='$REPL_USER', MASTER_PASSWORD='$REPL_PASSWORD', MASTER_USE_GTID=current_pos; START SLAVE;"
 }
 
 log "Demarrage de la surveillance : moi = $ME, l'autre base = $PEER"
@@ -65,7 +76,7 @@ while true; do
     if [ -z "$(master_host)" ]; then
       # Je n'etais la replique de personne : c'est moi l'ancienne principale.
       # En cas d'egalite (installation neuve), db1 passe en premier.
-      if [ "$ME" = "192.168.100.205" ] || [ "$both_ro" -ge 5 ]; then promote; both_ro=0; fi
+      if [ "$ME" = "$FIRST_PRIMARY" ] || [ "$both_ro" -ge 5 ]; then promote; both_ro=0; fi
     fi
   fi
   sleep 2
