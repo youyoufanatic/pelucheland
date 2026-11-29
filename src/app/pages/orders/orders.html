@@ -1,0 +1,56 @@
+<div class="head">
+  <h1>Mes commandes</h1>
+  <button class="btn btn-ghost btn-sm" (click)="load()">↻ Actualiser</button>
+</div>
+
+@if (error()) {
+  <div class="card empty">
+    <p class="alert">{{ error() }}</p>
+    <button class="btn btn-primary" (click)="load()">Réessayer</button>
+  </div>
+} @else if (orders(); as list) {
+  @for (o of list; track o.id) {
+    <article class="card order" [class.highlight]="o.reference === nouvelle()">
+      <header>
+        <div>
+          <h2>{{ o.reference }}</h2>
+          <span class="muted small">Passée le {{ o.createdAt | date: "d MMMM y 'à' HH:mm" }}</span>
+        </div>
+        <div class="right">
+          @if (o.reference === nouvelle()) {
+            <span class="new">Nouvelle ✨</span>
+          }
+          <span class="status">{{ o.status === 'ANNULEE' ? 'Annulée' : o.status === 'EN_ATTENTE' ? 'En attente' : 'Confirmée' }}</span>
+        </div>
+      </header>
+
+      <ul class="items">
+        @for (i of o.items; track i.productId) {
+          <li>
+            <span class="emoji">{{ i.emoji }}</span>
+            <a [routerLink]="['/peluche', i.productId]">{{ i.name }}</a>
+            <span class="muted">× {{ i.quantity }}</span>
+            <span class="line-total">{{ i.price * i.quantity | number: '1.0-0' }} DA</span>
+          </li>
+        }
+      </ul>
+
+      <footer>
+        <span class="muted small">
+          {{ itemCount(o) }} article(s)
+          @if (o.servedBy) { · traitée par <code>{{ o.servedBy }}</code> }
+        </span>
+        <strong class="price">{{ o.total | number: '1.0-0' }} DA</strong>
+      </footer>
+    </article>
+  } @empty {
+    <div class="card empty">
+      <div class="big">📦</div>
+      <h2>Aucune commande pour le moment</h2>
+      <p class="muted">Votre première peluche vous attend.</p>
+      <a routerLink="/catalogue" class="btn btn-primary">Voir le catalogue</a>
+    </div>
+  }
+} @else {
+  <div class="spinner"></div>
+}

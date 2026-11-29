@@ -1,0 +1,9 @@
+[Unit]
+Description=Agent HAProxy : cette base est-elle la principale ? (port 3307)
+
+[Socket]
+ListenStream=3307
+Accept=yes
+
+[Install]
+WantedBy=sockets.target

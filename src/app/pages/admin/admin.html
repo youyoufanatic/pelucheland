@@ -1,0 +1,130 @@
+<div class="head">
+  <div>
+    <h1>Administration</h1>
+    <p class="muted">Suivi des commandes, du stock restant et de la répartition de charge.</p>
+  </div>
+  <div class="head-actions">
+    <button class="btn btn-ghost btn-sm" (click)="load()">↻ Actualiser</button>
+    <button class="btn btn-secondary btn-sm" (click)="exportCsv()" [disabled]="loading()">⬇ Export CSV</button>
+    @if (mock) {
+      <button class="btn btn-danger btn-sm" (click)="resetDemo()">Réinitialiser la démo</button>
+    }
+  </div>
+</div>
+
+<section class="kpis">
+  <div class="card kpi"><span>🧾</span><div><strong>{{ orders().length }}</strong><small>Commandes</small></div></div>
+  <div class="card kpi"><span>💰</span><div><strong>{{ revenue() | number: '1.0-0' }} DA</strong><small>Chiffre d'affaires</small></div></div>
+  <div class="card kpi"><span>🧸</span><div><strong>{{ unitsSold() }}</strong><small>Peluches vendues</small></div></div>
+  <div class="card kpi"><span>📦</span><div><strong>{{ totalStock() }}</strong><small>En stock · {{ lowStock() }} bas</small></div></div>
+</section>
+
+<div class="tabs">
+  <button [class.active]="tab() === 'stock'" (click)="tab.set('stock')">Stock</button>
+  <button [class.active]="tab() === 'commandes'" (click)="tab.set('commandes')">Toutes les commandes</button>
+  <button [class.active]="tab() === 'serveurs'" (click)="tab.set('serveurs')">Serveurs</button>
+</div>
+
+@if (loading()) {
+  <div class="spinner"></div>
+} @else if (error()) {
+  <div class="card empty"><p class="alert">{{ error() }}</p></div>
+} @else {
+  @switch (tab()) {
+    @case ('stock') {
+      @if (products().length < catalogueSize) {
+        <div class="card import">
+          <div>
+            <strong>{{ products().length === 0 ? 'La base ne contient aucune peluche.' : 'Il manque des peluches dans la base.' }}</strong>
+            <p class="muted small">
+              {{ products().length }} / {{ catalogueSize }} peluches du catalogue sont enregistrées. L'import crée les
+              peluches manquantes (nom, description, prix, stock) avec <code>POST /api/products</code>.
+            </p>
+          </div>
+          <button class="btn btn-primary btn-sm" [disabled]="importing()" (click)="importCatalogue()">
+            {{ importing() ? 'Import en cours…' : 'Importer le catalogue' }}
+          </button>
+        </div>
+      }
+      <div class="card table-wrap">
+        <table class="table">
+          <thead>
+            <tr><th>Peluche</th><th>Catégorie</th><th>Prix</th><th>Vendus</th><th>Stock restant</th></tr>
+          </thead>
+          <tbody>
+            @for (p of products(); track p.id) {
+              <tr>
+                <td><span class="row-emoji">{{ p.emoji }}</span> <strong>{{ p.name }}</strong></td>
+                <td><span class="tag">{{ p.category }}</span></td>
+                <td>{{ p.price | number: '1.0-0' }} DA</td>
+                <td>{{ soldByProduct()[p.id] ?? 0 }}</td>
+                <td>
+                  <span class="stock" [class.low]="p.stock > 0 && p.stock <= 5" [class.out]="p.stock === 0">{{ p.stock }}</span>
+                </td>
+              </tr>
+            } @empty {
+              <tr><td colspan="5" class="muted center">Aucune peluche dans la base.</td></tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+
+    @case ('commandes') {
+      <div class="card table-wrap">
+        <table class="table">
+          <thead>
+            <tr><th>Référence</th><th>Date</th><th>Articles</th><th>Total</th></tr>
+          </thead>
+          <tbody>
+            @for (o of orders(); track o.id) {
+              <tr>
+                <td><strong>{{ o.reference }}</strong></td>
+                <td>{{ o.createdAt | date: 'dd/MM/yyyy HH:mm' }}</td>
+                <td>
+                  @for (i of o.items; track i.productId) {
+                    <span class="pill">{{ i.emoji }} {{ i.name }} × {{ i.quantity }}</span>
+                  }
+                </td>
+                <td><strong>{{ o.total | number: '1.0-0' }} DA</strong></td>
+              </tr>
+            } @empty {
+              <tr><td colspan="4" class="muted center">Aucune commande enregistrée.</td></tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+
+    @case ('serveurs') {
+      <div class="card servers">
+        <div class="servers-head">
+          <div>
+            <h2>Répartition des requêtes</h2>
+            <p class="muted small">
+              Chaque réponse porte l'en-tête <code>X-Served-By</code>. Ce tableau compte les requêtes reçues depuis
+              l'ouverture de la page par serveur d'application.
+            </p>
+          </div>
+          <div class="head-actions">
+            <button class="btn btn-primary btn-sm" [disabled]="testing()" (click)="testDistribution()">
+              {{ testing() ? 'Test en cours…' : 'Envoyer 30 requêtes de test' }}
+            </button>
+            <button class="btn btn-ghost btn-sm" (click)="status.reset()">Remettre à zéro</button>
+          </div>
+        </div>
+
+        @for (r of serverRows(); track r.name) {
+          <div class="bar-row">
+            <code>{{ r.name }}</code>
+            <div class="bar"><div class="fill" [style.width.%]="r.pct"></div></div>
+            <span>{{ r.n }} req. · {{ r.pct }} %</span>
+          </div>
+        } @empty {
+          <p class="muted center">Aucune donnée. Lancez un test de répartition.</p>
+        }
+        <p class="muted small">Dernier serveur : <code>{{ status.lastServer() ?? '—' }}</code> · Total : {{ status.total() }} requête(s)</p>
+      </div>
+    }
+  }
+}

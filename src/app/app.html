@@ -1,0 +1,61 @@
+<header class="topbar">
+  <div class="container topbar-inner">
+    <a routerLink="/catalogue" class="brand">
+      <span class="brand-logo">🧸</span>
+      <span>Peluche<strong>Land</strong></span>
+    </a>
+
+    <nav class="nav">
+      <a routerLink="/catalogue" routerLinkActive="active">Catalogue</a>
+      @if (auth.isLoggedIn()) {
+        <a routerLink="/commandes" routerLinkActive="active">Mes commandes</a>
+      }
+      @if (auth.isAdmin()) {
+        <a routerLink="/admin" routerLinkActive="active">Administration</a>
+      }
+    </nav>
+
+    <div class="actions">
+      <span
+        class="server-chip"
+        [class.down]="!status.healthy()"
+        title="Serveur d'application qui a traité la dernière requête"
+      >
+        <span class="dot"></span>{{ status.lastServer() ?? 'connexion…' }}
+      </span>
+
+      <a routerLink="/panier" class="cart-btn" aria-label="Mon panier">
+        🛒
+        @if (cart.count() > 0) {
+          <span class="badge">{{ cart.count() }}</span>
+        }
+      </a>
+
+      @if (auth.user(); as u) {
+        <span class="hello">Bonjour, <strong>{{ u.fullName }}</strong></span>
+        <button class="btn btn-ghost btn-sm" (click)="auth.logout()">Déconnexion</button>
+      } @else {
+        <a routerLink="/connexion" class="btn btn-primary btn-sm">Se connecter</a>
+      }
+    </div>
+  </div>
+</header>
+
+<main class="container page">
+  <router-outlet />
+</main>
+
+<footer class="footer">
+  <div class="container footer-inner">
+    <span>🧸 PelucheLand © {{ year }} — Plateforme de vente distribuée (M1-RSE) · Photos : <a href="https://unsplash.com" target="_blank" rel="noopener">Unsplash</a></span>
+    @if (mock) {
+      <span class="muted">Mode démo : backend simulé dans le navigateur</span>
+    }
+  </div>
+</footer>
+
+<div class="toasts" aria-live="polite">
+  @for (t of toast.toasts(); track t.id) {
+    <div class="toast toast-{{ t.type }}" (click)="toast.dismiss(t.id)">{{ t.message }}</div>
+  }
+</div>

@@ -1,0 +1,51 @@
+Photos des produits jeux vidéo / webtoon
+========================================
+
+  paimon.jpg          -> Peluche Paimon (Timeless Companion, Q Edition)      source : hoyostar.com
+  klee.jpg            -> Peluche Klee (Midsummer Party)                       source : hoyostar.com
+  hu-tao.jpg          -> Peluche Hu Tao (Midsummer Party)                     source : hoyostar.com
+  zhongli.jpg         -> Peluche Zhongli (Winter Nesting)                     source : hoyostar.com
+  paimon-fortune.jpg  -> Peluche Paimon Dieu de la Fortune                    source : hoyostar.com
+  + 27 peluches officielles Genshin Impact (venti, raiden, nahida, furina, mavuika,
+    yoimiya, wriothesley, kinich, citlali, arlecchino, wanderer, tartaglia, kazuha, xiao,
+    ayato, tighnari, neuvillette, lyney, sandrone, columbina, skirk, shroomboar, ruin-guard,
+    yumkasaurus, durin, yaoyao-lapin, cacucu)                                source : hoyostar.com
+  doomfist.jpg       -> Figurine Funko Pop! Doomfist n° 351                  source : toywiz.com
+                         (il n'existe pas de peluche officielle de Doomfist)
+  kaya.jpg            -> Illustration officielle de « The Spark in Your Eyes » (Kaya et Erkin)
+                                                                              source : tappytoon.com
+                         (il n'existe pas de peluche de Kaya)
+
+Remarques :
+- Pour remplacer une image, déposez un fichier .jpg avec le même nom puis rafraîchissez (F5).
+- Si un fichier est absent, le site affiche l'emoji du produit à la place.
+- Genshin Impact (HoYoverse), Overwatch (Blizzard) et The Spark in Your Eyes (MURO) sont des
+  œuvres protégées : ces images servent uniquement à la démonstration du projet universitaire.
+  Citez les sources ci-dessus dans le rapport.
+
+
+--- Ajout novembre 2026 (16 peluches) ---
+League of Legends : poro, teemo, tibbers -> boutique officielle Riot Games (merch.riotgames.com)
+Overwatch : murphy, blizz-a-mari -> boutique officielle Blizzard Gear (gear.blizzard.com / eu.gear.blizzard.com)
+Pokémon : pikachu, evoli, ronflex, ectoplasma, rondoudou, salameche -> photos produits ichiba-japan.com (peluches Pokémon Center / San-ei / Takara Tomy)
+Jeux vidéo : kirby -> ichiba-japan.com (Takara Tomy Suyasuya Friend)
+Anime : totoro (Sun Arrow), chopper (Toei Animation) -> ichiba-japan.com ; pochita (Fuwakororin) -> japan-figure.com
+Webtoon : igris (Solo Leveling) -> boutique officielle Youtooz (youtooz.com)
+Photos utilisées uniquement pour un projet universitaire non commercial.
+
+--- 2e vague (30 peluches) ---
+Youtooz (youtooz.com) : jinx, viktor (Arcane / League of Legends), reaper-raven, jetpack-cat, genji-mercy (Overwatch), laboon (One Piece), beru, kaisel, tank, iron (Solo Leveling)
+ichiba-japan.com : bulbizarre, carapuce, psykokwak, mew, mimiqui, lokhlass, togepi, tiplouf (Pokémon) ; yoshi, boo (Super Mario) ; sonic (SEGA) ; slime (Dragon Quest) ; jiji, calcifer, sans-visage (Studio Ghibli / Sun Arrow) ; luffy (One Piece) ; gojo (Jujutsu Kaisen)
+Boutique officielle WEBTOON (shop.webtoon.com) : mr-possum (Cursed Club Princess), ace-goth (Boyfriends), kang-dae (To the Stars and Back)
+
+--- 3e vague (97 peluches) ---
+Gund (gund.com) : ours-philbin, lapin-gund, licorne-gund, chiot-gund
+Wild Republic (wildrepublic.com) : ours-brun, ours-koala, ours-noir, lapin-wild, licorne-wild, raton-laveur, chouette, cerf2, ecureuil, loup, chat-wild, husky, dalmatien2 (beagle), phoque, renard-arctique, morse, manchot-empereur, orque, narval, girafe, zebre, hippo, guepard, rhino
+Bunnies by the Bay (bunniesbythebay.com) : ours-cubby, lapin-bbtb
+HoYoverse (hoyostar.com) : g-venti-fete, g-zhongli-fete, g-raiden-fete, g-nahida-fete, g-furina-fete, g-mavuika-fete, g-columbina-fete, g-anastasya, g-nicole, g-flins, g-arlecchino-aurore, g-citlali-aurore, g-xiao-printemps, g-lyney-printemps, g-venti-printemps, g-mizuki
+Riot Games (merch.riotgames.com) : lol-amumu, lol-galio, lol-poppy, lol-urf, lol-carapateur, lol-nashor, lol-gnar, lol-yuumi
+Youtooz (youtooz.com) : lol-isha, ow-dva
+Blizzard Gear EU (eu.gear.blizzard.com) : ow-pachi-eu
+ichiba-japan.com : pk-* (10 Pokémon), jv-mario, jv-luigi, jv-toad, jv-waddle, jv-pikmin, jv-tails, jv-metamorph-slime, an-chatbus
+japan-figure.com : an-chiikawa2, an-hachiware2, an-kodama, an-rem2, an-tanjiro2
+Boutique officielle WEBTOON (shop.webtoon.com) : wt-* (17 peluches)

@@ -1,0 +1,7 @@
+[Unit]
+Description=Reponse de l'agent HAProxy
+
+[Service]
+ExecStart=/usr/local/bin/db-agent.sh
+StandardInput=socket
+StandardOutput=socket
