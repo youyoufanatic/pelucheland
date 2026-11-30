@@ -145,7 +145,7 @@ static async Task SeedAdminAsync(WebApplication app)
     var customerRepo = scope.ServiceProvider.GetRequiredService<CustomerRepository>();
 
     // AJOUT PelucheLand : on réessaie pendant ~2 minutes. Au démarrage de toute l'architecture
-    // (Docker ou Proxmox), la base n'est pas forcément prête ou déjà promue principale : sans
+    // (redémarrage de Proxmox), la base n'est pas forcément prête ou déjà promue principale : sans
     // ces essais, le compte admin n'était jamais créé.
     for (var attempt = 1; attempt <= 60; attempt++)
     {

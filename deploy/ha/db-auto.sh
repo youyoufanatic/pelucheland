@@ -20,7 +20,7 @@
 #  accepter d'écritures avant que ce script ait décidé de son rôle.
 # =====================================================================
 
-# Réglages : par défaut ceux de Proxmox ; la version Docker les fournit par variables d'environnement.
+# Réglages : par défaut ceux du projet (Proxmox, 192.168.100.205/206) ; modifiables par variables d'environnement.
 #   SELF / PEER         : adresse (ou nom) de cette base et de l'autre base
 #   FIRST_PRIMARY       : la base qui devient principale en cas d'égalité (installation neuve)
 #   MONITOR_USER / _PASSWORD, REPL_USER / _PASSWORD : comptes MariaDB utilisés

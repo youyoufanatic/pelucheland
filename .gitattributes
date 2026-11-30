@@ -1,4 +1,4 @@
-# Les scripts et fichiers de configuration tournent sous Linux (conteneurs Docker / Proxmox) :
+# Les scripts et fichiers de configuration tournent sous Linux (conteneurs Proxmox) :
 # ils doivent garder des fins de ligne Unix (LF), même quand le dépôt est cloné sous Windows.
 *.sh        text eol=lf
 *.cnf       text eol=lf
@@ -7,5 +7,3 @@
 *.service   text eol=lf
 *.socket    text eol=lf
 *.sql       text eol=lf
-Dockerfile  text eol=lf
-docker-compose.yml text eol=lf

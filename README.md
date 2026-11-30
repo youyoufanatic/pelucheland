@@ -16,17 +16,13 @@ League of Legends, Overwatch, anime, webtoon…), chacune avec sa photo.
 |---|---|
 | `src/`, `public/` | le site Angular (front) |
 | [`backend/`](backend) | le backend .NET + MariaDB (copie corrigée du [dépôt de l'équipe backend](https://github.com/rryyyymmmmmmmm/OnlineShopAssignementBackend), voir [`backend/CHANGEMENTS.md`](backend/CHANGEMENTS.md)) |
-| [`docker-compose.yml`](docker-compose.yml), [`docker/`](docker) | **toute l'architecture sur un seul PC avec Docker** (7 conteneurs) |
-| [`TESTS.md`](TESTS.md) | **faire les 3 tests du sujet depuis son PC** |
-| [`infra/`](infra) | reconstruire l'infrastructure **Proxmox** de zéro (HAProxy, app, db, création des conteneurs) |
+| [`TESTS.md`](TESTS.md) | **faire les 3 tests du sujet** (panne d'un serveur, panne de la base, répartition) |
+| [`infra/`](infra) | reconstruire l'infrastructure **Proxmox** de zéro (création des conteneurs, HAProxy, app, db) |
 | [`deploy/`](deploy) | nginx du front + scripts de bascule automatique de la base |
 
-> 🚀 **Pour tout tester sur votre PC :** installez Docker Desktop, puis
-> `git clone https://github.com/youyoufanatic/pelucheland.git`, `cd pelucheland`,
-> `docker compose up -d --build` → <http://localhost:8080>. Détails dans [`TESTS.md`](TESTS.md).
->
-> ⚠️ La version Docker vient d'être ajoutée et est **en cours de vérification** : si quelque chose
-> ne démarre pas, signalez-le (onglet *Issues*). La version Proxmox, elle, a été testée.
+> 🧪 **Pour faire les tests :** sur le réseau du projet, ouvrir <http://192.168.100.207> (site) et
+> <http://192.168.100.201:8404/stats> (HAProxy), puis suivre [`TESTS.md`](TESTS.md).
+> Pour avoir sa propre infrastructure : installer Proxmox et suivre [`infra/README.md`](infra/README.md).
 
 ---
 

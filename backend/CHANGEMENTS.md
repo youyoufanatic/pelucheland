@@ -29,6 +29,7 @@ abîmée, mais aucune commande possible.
 au démarrage du serveur, le compte admin n'était jamais créé et la connexion `admin / admin`
 échouait.
 
-## 3. Ajouts pour le déploiement
+## 3. Déploiement
 
-- `Dockerfile` + `.dockerignore` : image Docker du backend (utilisée par `docker compose`).
+Installation sur les serveurs d'application Proxmox (app1, app2, app3) :
+voir [`../infra/app/install-backend.sh`](../infra/app/install-backend.sh).

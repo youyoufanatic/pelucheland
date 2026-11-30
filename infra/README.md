@@ -1,8 +1,12 @@
 # Reconstruire l'infrastructure sur Proxmox, de zéro
 
 Ce guide reconstruit **exactement** l'architecture du projet sur un hôte **Proxmox VE** (testé avec
-Proxmox VE 9 dans VirtualBox). Pour tout tester **sans Proxmox**, utilisez plutôt Docker :
-voir [`../TESTS.md`](../TESTS.md).
+Proxmox VE 9 dans VirtualBox). Une fois l'infrastructure en place, les 3 tests du sujet sont
+décrits dans [`../TESTS.md`](../TESTS.md).
+
+> Pas de serveur ? Proxmox s'installe aussi dans **VirtualBox** sur un PC (c'est ce qui a été fait
+> pour ce projet) : ISO sur <https://www.proxmox.com/en/downloads>, VM avec 2 cœurs, 6 Go de RAM,
+> 64 Go de disque et une carte réseau en **accès par pont** (bridged).
 
 | CT | Nom | IP | Rôle | Fichiers |
 |---|---|---|---|---|

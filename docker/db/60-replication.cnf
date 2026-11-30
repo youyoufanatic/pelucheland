@@ -1,6 +1,0 @@
-[mysqld]
-bind-address  = 0.0.0.0
-log_bin       = mysql-bin
-binlog_format = ROW
-# Toujours en lecture seule au démarrage : c'est db-auto qui décide qui devient principale
-read_only     = 1

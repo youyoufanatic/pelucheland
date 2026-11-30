@@ -1,67 +1,29 @@
-# Faire les 3 tests du sujet depuis son PC (Docker)
+# Les 3 tests du sujet (sur Proxmox)
 
-Ce guide lance **toute l'architecture du projet sur un seul PC**, avec Docker :
+L'architecture tourne dans des conteneurs **LXC Proxmox** :
 
-```
-front (nginx) ─► lb (HAProxy) ─► app1 / app2 / app3 (backend .NET)
-                 lb :3306      ─► db1 / db2 (MariaDB répliquée, bascule automatique)
-```
+| CT | Nom | Adresse | Rôle |
+|---|---|---|---|
+| 106 | front | 192.168.100.207 | le site (nginx) |
+| 105 | lb | 192.168.100.201 | HAProxy : HTTP :80, stats :8404, SQL :3306 |
+| 100 / 101 / 102 | app1 / app2 / app3 | .202 / .203 / .204 | backend .NET (port 3000) |
+| 103 / 104 | db1 / db2 | .205 / .206 | MariaDB répliquée, bascule automatique |
 
-C'est la même architecture que sur Proxmox (voir [`infra/README.md`](infra/README.md)), mais chaque
-machine est un **conteneur Docker** au lieu d'un conteneur Proxmox.
+## Avant de commencer
 
----
+- Être sur le **même réseau** que le serveur Proxmox (même box / Wi-Fi), ou avoir reconstruit
+  l'infrastructure chez soi avec [`infra/README.md`](infra/README.md).
+- Ouvrir côte à côte :
+  - **le site** : <http://192.168.100.207> → se connecter `admin` / `admin` ;
+  - **les stats HAProxy** : <http://192.168.100.201:8404/stats> ;
+  - **Proxmox** : <https://192.168.100.200:8006> → nœud `pve` → **Shell** (pour les commandes).
+- **Première utilisation seulement :** sur le site, **Administration** → **Importer le catalogue**.
 
-## 1. Installer Docker (une seule fois)
-
-- **Windows / Mac** : installer **Docker Desktop** → <https://www.docker.com/products/docker-desktop/>
-  (sous Windows, accepter l'installation de WSL 2 si elle est proposée, puis redémarrer).
-- **Linux** : `curl -fsSL https://get.docker.com | sh`
-
-Lancer Docker Desktop, attendre qu'il soit prêt (baleine verte), puis vérifier dans PowerShell :
-
-```powershell
-docker --version
-docker compose version
-```
-
-Il faut environ **4 Go de RAM libres** et **5 Go d'espace disque**.
-
-## 2. Récupérer le projet
-
-```powershell
-git clone https://github.com/youyoufanatic/pelucheland.git
-cd pelucheland
-```
-
-## 3. Tout démarrer
-
-```powershell
-docker compose up -d --build
-```
-
-La **première fois**, Docker télécharge et compile tout : **5 à 10 minutes**. Les fois suivantes :
-quelques secondes.
-
-Vérifier que les 7 conteneurs tournent :
-
-```powershell
-docker compose ps
-```
-
-Attendre ~1 minute (les bases choisissent leur rôle, le compte admin est créé), puis :
-
-| Quoi | Adresse |
-|---|---|
-| **Le site** | <http://localhost:8080> → se connecter `admin` / `admin` |
-| **Stats HAProxy** | <http://localhost:8404/stats> |
-
-**Première utilisation :** sur le site, aller dans **Administration** → **Importer le catalogue**
-(crée les 191 peluches dans la base). À faire une seule fois.
+Toutes les commandes ci-dessous se tapent dans le **Shell de Proxmox**.
 
 ---
 
-## 4. Test 1 — Répartition des requêtes (load balancing)
+## Test 1 — Répartition des requêtes (load balancing)
 
 **Dans le site :** Administration → onglet **Serveurs** → **Envoyer 30 requêtes de test**.
 
@@ -69,100 +31,111 @@ Attendre ~1 minute (les bases choisissent leur rôle, le compte admin est créé
 
 **En ligne de commande :**
 
-```powershell
-1..6 | ForEach-Object { (Invoke-WebRequest http://localhost:8080/api/products -SkipHttpErrorCheck).Headers['X-Served-By'] }
+```bash
+for n in 1 2 3 4 5 6; do pct exec 106 -- curl -s -o /dev/null -D - http://localhost/api/products | grep -i served; done
 ```
 
-✅ Attendu : `app1 app2 app3 app1 app2 app3` (à tour de rôle).
+✅ Attendu : `app1, app2, app3, app1, app2, app3` (à tour de rôle).
 
-> Sous Windows PowerShell 5 (sans `-SkipHttpErrorCheck`), utilisez simplement le bouton de la page Administration.
-
-## 5. Test 2 — Panne d'un serveur d'application
-
-Ouvrir <http://localhost:8404/stats> à côté, puis :
-
-```powershell
-docker compose stop app2
+```bash
+pct exec 105 -- curl -s "http://localhost:8404/stats;csv" | cut -d, -f1,2,8,18 | grep serveurs_app
 ```
 
-✅ Attendu en quelques secondes :
-- dans les stats, **app2 passe en rouge (DOWN)** ;
-- le site **continue de marcher** (catalogue, panier, commande) ;
-- le test de répartition donne **app1 50 % · app3 50 %**.
-
-Remettre app2 :
-
-```powershell
-docker compose start app2
-```
-
-✅ app2 repasse **vert** tout seul (~10 s) et reçoit à nouveau des requêtes.
-
-## 6. Test 3 — Panne de la base principale (bascule automatique)
-
-Qui est la principale ? Dans les stats, section **mariadb** : la base **UP** est la principale,
-l'autre est **DOWN (agent)** = réplique (c'est normal).
-
-```powershell
-docker compose exec db1 mariadb -uroot -prootpass -N -e "SELECT @@hostname, @@read_only"
-docker compose exec db2 mariadb -uroot -prootpass -N -e "SELECT @@hostname, @@read_only"
-```
-
-`read_only = 0` → principale ; `1` → réplique. Supposons que **db1** est la principale :
-
-```powershell
-docker compose stop db1
-docker compose logs -f db2
-```
-
-✅ Attendu dans les logs de db2 (Ctrl+C pour quitter) :
-
-```
-La base db1 ne repond pas (1/3)
-La base db1 ne repond pas (2/3)
-La base db1 ne repond pas (3/3)
-BASCULE : je deviens la base PRINCIPALE (j'accepte les ecritures)
-```
-
-Puis, sur le site, **passer une commande** : elle est acceptée (la base db2 a pris le relais
-en ~15 s, et HAProxy envoie maintenant le SQL vers db2).
-
-Rallumer db1 :
-
-```powershell
-docker compose start db1
-docker compose logs db1 | Select-String "REPLIQUE"
-```
-
-✅ Attendu : `Je deviens la REPLIQUE de db2` — db1 revient **en réplique** toute seule et récupère
-les commandes passées pendant sa panne. Vérifier :
-
-```powershell
-docker compose exec db1 mariadb -uroot -prootpass online_shop -e "SELECT COUNT(*) AS commandes FROM Orders"
-docker compose exec db2 mariadb -uroot -prootpass online_shop -e "SELECT COUNT(*) AS commandes FROM Orders"
-```
-
-→ même nombre sur les deux bases.
+→ colonne 3 = nombre de requêtes reçues par chaque serveur (à peu près égal).
 
 ---
 
-## 7. Commandes utiles
+## Test 2 — Panne d'un serveur d'application
 
-| Je veux… | Commande |
+Simuler la panne (coupure brute) :
+
+```bash
+pct stop 101
+```
+
+✅ Attendu en ~9 secondes :
+- dans les stats, **app2 passe en rouge (DOWN)** ;
+- le site **continue de marcher** : catalogue, panier, commande ;
+- le test de répartition donne **app1 50 % · app3 50 %**.
+
+Suivre en direct :
+
+```bash
+for s in 1 2 3 4 5; do pct exec 105 -- curl -s "http://localhost:8404/stats;csv" | grep -E "serveurs_app,app" | cut -d, -f2,18 | xargs; sleep 2; done
+```
+
+Remettre app2 :
+
+```bash
+pct start 101
+```
+
+✅ app2 repasse **vert** tout seul (~15 s : démarrage + 2 contrôles réussis) et reçoit à nouveau des requêtes.
+
+---
+
+## Test 3 — Panne de la base principale (bascule automatique)
+
+**Qui est la principale ?** (`0` = principale, `1` = réplique)
+
+```bash
+for i in 103 104; do pct exec $i -- mysql -N -e "SELECT @@hostname, @@read_only"; done
+```
+
+Dans les stats, section **mariadb** : la principale est **UP**, la réplique **DOWN (agent)** (c'est normal :
+HAProxy n'envoie le SQL qu'à la principale).
+
+Supposons que **db1 (103)** est la principale. Simuler la panne et suivre la bascule :
+
+```bash
+pct stop 103; for s in $(seq 1 10); do echo "$(date +%T) db2 read_only=$(pct exec 104 -- mysql -N -e 'SELECT @@read_only') | $(pct exec 105 -- curl -s 'http://localhost:8404/stats;csv' | grep -E 'mariadb,db' | cut -d, -f2,18 | xargs)"; sleep 2; done
+```
+
+✅ Attendu : après ~15 s, `db2 read_only=0` et `db1,DOWN db2,UP`. Le journal de db2 l'explique :
+
+```bash
+pct exec 104 -- journalctl -u db-auto -n 5 --no-pager -o cat
+```
+
+```
+La base 192.168.100.205 ne repond pas (1/3)
+La base 192.168.100.205 ne repond pas (2/3)
+La base 192.168.100.205 ne repond pas (3/3)
+BASCULE : je deviens la base PRINCIPALE (j'accepte les ecritures)
+```
+
+Sur le site, **passer une commande** : elle est acceptée (db2 a pris le relais).
+
+Rallumer db1 :
+
+```bash
+pct start 103; sleep 25; pct exec 103 -- journalctl -u db-auto -n 3 --no-pager -o cat
+```
+
+✅ Attendu : `Je deviens la REPLIQUE de 192.168.100.206` — db1 revient **en réplique** toute seule
+et récupère les commandes passées pendant sa panne. Vérifier que les deux bases sont identiques :
+
+```bash
+for i in 103 104; do pct exec $i -- mysql online_shop -N -e "SELECT @@hostname, COUNT(*) FROM Orders"; done
+```
+
+→ même nombre de commandes sur les deux.
+
+---
+
+## Captures à mettre dans le rapport
+
+1. Test 1 : la page Administration → Serveurs (10 / 10 / 10) et/ou les en-têtes `X-Served-By`.
+2. Test 2 : la page stats avec app2 en rouge, puis le site qui fonctionne (commande passée).
+3. Test 3 : la sortie de la boucle (db2 `read_only` passe de 1 à 0) + le journal `BASCULE`, puis
+   le même nombre de commandes sur db1 et db2.
+
+## Commandes utiles
+
+| Je veux… | Commande (Shell de Proxmox) |
 |---|---|
-| Voir l'état des conteneurs | `docker compose ps` |
-| Voir les logs d'un service | `docker compose logs -f app1` (ou `db1`, `lb`…) |
-| Arrêter tout (en gardant les données) | `docker compose stop` |
-| Relancer | `docker compose start` |
-| Reconstruire après une modification du code | `docker compose up -d --build` |
-| **Tout effacer** (conteneurs + base) pour repartir de zéro | `docker compose down -v` |
-| Ouvrir MariaDB | `docker compose exec db1 mariadb -uroot -prootpass online_shop` |
-
-## 8. Problèmes fréquents
-
-| Symptôme | Solution |
-|---|---|
-| `admin / admin` refusé juste après le démarrage | attendre 1 minute (la base choisit sa principale) puis réessayer |
-| Port 8080 ou 8404 déjà utilisé | changer `"8080:80"` en `"8081:80"` dans `docker-compose.yml` |
-| Erreur bizarre au démarrage d'une base (`\r: command not found`) | le dépôt a été cloné avec des fins de ligne Windows : `git config --global core.autocrlf input`, recloner |
-| Tout repartir de zéro | `docker compose down -v` puis `docker compose up -d --build` |
+| Voir l'état des conteneurs | `pct list` |
+| Logs du backend d'app1 | `pct exec 100 -- journalctl -u backend -n 30 --no-pager` |
+| Logs de la bascule sur db1 | `pct exec 103 -- journalctl -u db-auto -n 20 --no-pager` |
+| État de la réplication (sur la réplique) | `pct exec 104 -- mysql -e "SHOW SLAVE STATUS\G" \| grep -E "Master_Host\|Running:"` |
+| Ouvrir MariaDB | `pct exec 103 -- mysql online_shop` |
