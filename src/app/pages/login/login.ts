@@ -49,7 +49,7 @@ export class LoginPage {
     req.subscribe({
       next: (r) => {
         this.loading.set(false);
-        this.toast.success(`Bienvenue ${r.user.fullName} ! 🧸`);
+        this.toast.success(`Welcome ${r.user.fullName}! 🧸`);
         const retour = this.route.snapshot.queryParamMap.get('retour');
         this.router.navigateByUrl(retour || (r.user.role === 'admin' ? '/admin' : '/catalogue'));
       },

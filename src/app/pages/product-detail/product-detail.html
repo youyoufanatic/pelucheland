@@ -1,4 +1,4 @@
-<a routerLink="/catalogue" class="back">← Retour au catalogue</a>
+<a routerLink="/catalogue" class="back">← Back to the shop</a>
 
 @if (error()) {
   <div class="card empty">
@@ -13,7 +13,7 @@
         <img class="photo" [class.contain]="p.imageFit === 'contain'" [src]="p.image" [alt]="p.name" (error)="$any($event.target).classList.add('broken')" />
       }
       @if (p.stock === 0) {
-        <span class="ribbon">Épuisé</span>
+        <span class="ribbon">Sold out</span>
       }
     </div>
 
@@ -24,30 +24,30 @@
       <p class="desc">{{ p.description }}</p>
 
       <ul class="specs">
-        <li><span>📏</span> Taille : <strong>{{ p.size }}</strong></li>
+        <li><span>📏</span> Size: <strong>{{ p.size }}</strong></li>
         <li>
-          <span>📦</span> Stock :
+          <span>📦</span> Stock:
           @if (p.stock > 5) {
-            <strong class="ok">{{ p.stock }} disponibles</strong>
+            <strong class="ok">{{ p.stock }} available</strong>
           } @else if (p.stock > 0) {
-            <strong class="low">Plus que {{ p.stock }} !</strong>
+            <strong class="low">Only {{ p.stock }} left!</strong>
           } @else {
-            <strong class="out">Rupture de stock</strong>
+            <strong class="out">Out of stock</strong>
           }
         </li>
-        <li><span>🚚</span> Livraison en 48 – 72 h</li>
-        <li><span>🧼</span> Lavable en machine à 30 °C</li>
+        <li><span>🚚</span> Delivery in 48 – 72 h</li>
+        <li><span>🧼</span> Machine washable at 30 °C</li>
       </ul>
 
       @if (p.stock > 0) {
         <div class="buy">
           <div class="qty">
-            <button (click)="changeQty(-1)" [disabled]="qty() <= 1" aria-label="Moins">−</button>
+            <button (click)="changeQty(-1)" [disabled]="qty() <= 1" aria-label="Less">−</button>
             <span>{{ qty() }}</span>
-            <button (click)="changeQty(1)" [disabled]="qty() >= p.stock" aria-label="Plus">+</button>
+            <button (click)="changeQty(1)" [disabled]="qty() >= p.stock" aria-label="More">+</button>
           </div>
-          <button class="btn btn-primary" [disabled]="adding()" (click)="add()">Ajouter au panier</button>
-          <button class="btn btn-secondary" [disabled]="adding()" (click)="add(true)">Acheter maintenant</button>
+          <button class="btn btn-primary" [disabled]="adding()" (click)="add()">Add to cart</button>
+          <button class="btn btn-secondary" [disabled]="adding()" (click)="add(true)">Buy now</button>
         </div>
       }
     </div>

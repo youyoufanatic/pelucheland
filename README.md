@@ -1,42 +1,48 @@
-# 🧸 PelucheLand — plateforme de vente en ligne distribuée
+# 🧸 Plushie Land — a distributed online shop
 
-Projet universitaire **M1-RSE** (Université d'Alger) : une boutique de peluches en ligne construite
-comme un **système distribué** :
+University project **M1-RSE** (University of Algiers): an online plush toy shop built as a
+**highly available distributed system** and deployed on **Proxmox VE**:
 
-- un **frontend** Angular ;
-- **3 serveurs d'application** (backend ASP.NET Core 10) derrière un **load balancer** HAProxy avec contrôles de santé ;
-- une **base de données répliquée** MariaDB (principale + réplique) avec **bascule automatique**.
+- an **Angular** front-end;
+- **3 application servers** (ASP.NET Core 10 back-end) behind an **HAProxy load balancer** with health checks;
+- a **replicated MariaDB database** (primary + replica) with **automatic failover**.
 
-Le catalogue compte **191 peluches** dans 14 catégories (ours, lapins, Genshin Impact, Pokémon,
-League of Legends, Overwatch, anime, webtoon…), chacune avec sa photo.
+The catalogue contains **191 plushies** in 14 categories (bears, bunnies, Genshin Impact, Pokémon,
+League of Legends, Overwatch, anime, webtoon…), each with its photo.
 
-**Tout est dans ce dépôt :**
+📄 **Final report:** [`Plushie_Land_Final_Report.pdf`](Plushie_Land_Final_Report.pdf)
 
-| Dossier | Contenu |
+**Everything is in this repository:**
+
+| Folder | Content |
 |---|---|
-| `src/`, `public/` | le site Angular (front) |
-| [`backend/`](backend) | le backend .NET + MariaDB (copie corrigée du [dépôt de l'équipe backend](https://github.com/rryyyymmmmmmmm/OnlineShopAssignementBackend), voir [`backend/CHANGEMENTS.md`](backend/CHANGEMENTS.md)) |
-| [`TESTS.md`](TESTS.md) | **faire les 3 tests du sujet** (panne d'un serveur, panne de la base, répartition) |
-| [`infra/`](infra) | reconstruire l'infrastructure **Proxmox** de zéro (création des conteneurs, HAProxy, app, db) |
-| [`deploy/`](deploy) | nginx du front + scripts de bascule automatique de la base |
+| `src/`, `public/` | the Angular website (front-end) |
+| [`backend/`](backend) | the .NET + MariaDB back-end (fixed copy of the [back-end team's repository](https://github.com/rryyyymmmmmmmm/OnlineShopAssignementBackend), see [`backend/CHANGEMENTS.md`](backend/CHANGEMENTS.md)) |
+| [`TESTS.md`](TESTS.md) | how to run **the 3 tests of the assignment** (app server failure, database failure, load balancing) |
+| [`infra/`](infra) | rebuild the **Proxmox** infrastructure from scratch (containers, HAProxy, app, db) |
+| [`deploy/`](deploy) | nginx configuration of the front + automatic database failover scripts |
+| [`docs/final-screenshots/`](docs/final-screenshots) | screenshots used in the report |
 
-> 🧪 **Pour faire les tests :** sur le réseau du projet, ouvrir <http://192.168.100.207> (site) et
-> <http://192.168.100.201:8404/stats> (HAProxy), puis suivre [`TESTS.md`](TESTS.md).
-> Pour avoir sa propre infrastructure : installer Proxmox et suivre [`infra/README.md`](infra/README.md).
+> 🧪 **To run the tests:** on the project network, open <http://192.168.100.207> (website) and
+> <http://192.168.100.201:8404/stats> (HAProxy), then follow [`TESTS.md`](TESTS.md).
+> To build your own infrastructure: install Proxmox and follow [`infra/README.md`](infra/README.md).
+
+> 🇫🇷 The original French version of the website is kept on the branch
+> [`french-version`](https://github.com/youyoufanatic/pelucheland/tree/french-version).
 
 ---
 
-## Sommaire
+## Contents
 
 1. [Architecture](#1-architecture)
-2. [Récupérer le projet sur un autre PC](#2-récupérer-le-projet-sur-un-autre-pc)
-3. [Lancer le site en mode démo](#3-lancer-le-site-en-mode-démo-sans-serveur)
-4. [Modifier le projet et envoyer ses changements](#4-modifier-le-projet-et-envoyer-ses-changements)
-5. [Où modifier quoi ?](#5-où-modifier-quoi-)
-6. [Déployer sur l'infrastructure (Proxmox)](#6-déployer-sur-linfrastructure-proxmox)
-7. [Les 3 tests du sujet](#7-les-3-tests-du-sujet)
-8. [Contenu du dépôt](#8-contenu-du-dépôt)
-9. [Crédits et limites](#9-crédits-et-limites)
+2. [Get the project on another PC](#2-get-the-project-on-another-pc)
+3. [Run the website in demo mode](#3-run-the-website-in-demo-mode-no-server)
+4. [Change the project and push your changes](#4-change-the-project-and-push-your-changes)
+5. [Where to change what](#5-where-to-change-what)
+6. [Deploy on the infrastructure (Proxmox)](#6-deploy-on-the-infrastructure-proxmox)
+7. [The 3 tests of the assignment](#7-the-3-tests-of-the-assignment)
+8. [Repository content](#8-repository-content)
+9. [Credits and limits](#9-credits-and-limits)
 
 ---
 
@@ -44,42 +50,45 @@ League of Legends, Overwatch, anime, webtoon…), chacune avec sa photo.
 
 ```
                    ┌──────────────────────────┐
-  Navigateur  ──►  │ front  192.168.100.207   │  nginx : sert le site Angular
-                   └────────────┬─────────────┘  et relaie /api vers le load balancer
+   Browser    ──►  │ front  192.168.100.207   │  nginx: serves the Angular website
+                   └────────────┬─────────────┘  and forwards /api to the load balancer
                                 ▼
                    ┌──────────────────────────┐
-                   │ lb     192.168.100.201   │  HAProxy :80  → app1/app2/app3 (round-robin)
-                   │                          │  HAProxy :3306 → la base PRINCIPALE seulement
+                   │ lb     192.168.100.201   │  HAProxy :80   → app1/app2/app3 (round robin)
+                   │                          │  HAProxy :3306 → the PRIMARY database only
                    └──────┬─────────┬─────────┘
                ┌──────────┘         │         └──────────┐
                ▼                    ▼                    ▼
-     app1 .202 (backend)   app2 .203 (backend)   app3 .204 (backend)
+     app1 .202 (back-end)  app2 .203 (back-end)  app3 .204 (back-end)
                                     │
-                                    ▼  (via HAProxy :3306)
-            db1 .205 MariaDB  ◄── réplication ──►  db2 .206 MariaDB
-            (principale ou réplique : le service db-auto décide tout seul)
+                                    ▼  (through HAProxy :3306)
+            db1 .205 MariaDB  ◄── replication ──►  db2 .206 MariaDB
+            (primary or replica: the db-auto service decides by itself)
 ```
 
-| Machine (conteneur Proxmox) | Rôle | Logiciel |
+| Machine (Proxmox LXC container) | Role | Software |
 |---|---|---|
-| `front` (CT 106) | Tier 1 : site web | nginx |
-| `lb` (CT 105) | Load balancer + accès à la base | HAProxy |
-| `app1`, `app2`, `app3` (CT 100-102) | Tier 2 : serveurs d'application | backend ASP.NET Core 10 |
-| `db1`, `db2` (CT 103-104) | Tier 3 : base répliquée | MariaDB 10.11 |
+| `front` (CT 106) | Tier 1: website | nginx |
+| `lb` (CT 105) | Load balancer + database access | HAProxy |
+| `app1`, `app2`, `app3` (CT 100-102) | Tier 2: application servers | ASP.NET Core 10 back-end |
+| `db1`, `db2` (CT 103-104) | Tier 3: replicated database | MariaDB 10.11 |
+
+All seven containers run on one Proxmox VE 9.3 host (`192.168.100.200`), created from a Debian 12
+template with [`infra/proxmox/create-containers.sh`](infra/proxmox/create-containers.sh).
 
 ---
 
-## 2. Récupérer le projet sur un autre PC
+## 2. Get the project on another PC
 
-### a) Installer les outils (une seule fois)
+### a) Install the tools (once)
 
-| Outil | Pourquoi | Téléchargement |
+| Tool | Why | Download |
 |---|---|---|
-| **Git** | récupérer le code et envoyer ses modifications | <https://git-scm.com/download/win> |
-| **Node.js 22 LTS ou plus** | compiler et lancer le site Angular | <https://nodejs.org> |
-| **VS Code** (conseillé) | modifier le code | <https://code.visualstudio.com> |
+| **Git** | get the code and push changes | <https://git-scm.com/download/win> |
+| **Node.js 22 LTS or later** | build and run the Angular website | <https://nodejs.org> |
+| **VS Code** (recommended) | edit the code | <https://code.visualstudio.com> |
 
-Vérifier dans un terminal (PowerShell) :
+Check in a terminal (PowerShell):
 
 ```powershell
 git --version
@@ -87,7 +96,7 @@ node --version
 npm --version
 ```
 
-### b) Cloner le dépôt
+### b) Clone the repository
 
 ```powershell
 cd $HOME\Desktop
@@ -95,186 +104,186 @@ git clone https://github.com/youyoufanatic/pelucheland.git
 cd pelucheland
 ```
 
-> Le dépôt est **public** : pas besoin de compte pour le cloner.
+> The repository is **public**: no account is needed to clone it.
 
-### c) Installer les dépendances
+### c) Install the dependencies
 
 ```powershell
 npm install
 ```
 
-Cette commande télécharge Angular et les bibliothèques dans le dossier `node_modules/`
-(il n'est pas dans le dépôt, c'est normal : il est recréé par `npm install`).
+This downloads Angular and the libraries into `node_modules/` (this folder is not in the
+repository, it is recreated by `npm install`).
 
 ---
 
-## 3. Lancer le site en mode démo (sans serveur)
+## 3. Run the website in demo mode (no server)
 
 ```powershell
 npm start
 ```
 
-Puis ouvrir <http://localhost:4200>.
+Then open <http://localhost:4200>.
 
-En développement, un **faux backend** tourne directement dans le navigateur
-(`src/app/mock/`). Il imite **exactement** l'API du vrai backend (mêmes routes, mêmes JSON, mêmes
-codes HTTP) et répond à tour de rôle au nom de `app1`, `app2`, `app3`. Les données sont gardées dans
-le `localStorage` du navigateur.
+In development, a **fake back-end** runs directly in the browser (`src/app/mock/`). It behaves
+**exactly** like the real API (same routes, same JSON, same HTTP codes) and answers in turn as
+`app1`, `app2`, `app3`. The data is kept in the browser's `localStorage`.
 
-Comptes de démonstration :
+Demo accounts:
 
-| Rôle | Identifiant | Mot de passe |
+| Role | Username | Password |
 |---|---|---|
-| Administrateur | `admin` | `admin` |
-| Client | `client` | `client123` |
+| Administrator | `admin` | `admin` |
+| Customer | `client` | `client123` |
 
-Le site se recharge tout seul à chaque modification d'un fichier.
-
----
-
-## 4. Modifier le projet et envoyer ses changements
-
-### Le cycle de travail habituel
-
-```powershell
-git pull                      # 1. récupérer les derniers changements des autres
-# ... modifier les fichiers dans VS Code ...
-git status                    # 2. voir ce qui a changé
-git add .                     # 3. préparer tous les fichiers modifiés
-git commit -m "Ajout de la peluche X"   # 4. enregistrer une version avec un message clair
-git push                      # 5. envoyer sur GitHub
-```
-
-### Pour pouvoir faire `git push`
-
-- **Le propriétaire du dépôt** peut pousser directement.
-- **Un camarade** doit être ajouté comme collaborateur :
-  sur GitHub → *Settings* → *Collaborators* → *Add people*. Il accepte l'invitation reçue par e-mail.
-- **N'importe qui d'autre** peut faire un *fork* (bouton **Fork**), modifier sa copie, puis proposer
-  ses changements avec une *Pull Request*.
-
-La première fois, Git demande de se connecter à GitHub : une fenêtre de connexion s'ouvre
-(ne jamais coller un mot de passe dans le terminal ; GitHub utilise une connexion par navigateur
-ou un *token*).
-
-### Travailler à plusieurs sans se gêner (conseillé)
-
-```powershell
-git checkout -b ma-modification        # créer une branche
-# ... modifier, puis add / commit ...
-git push -u origin ma-modification     # envoyer la branche
-```
-
-Puis sur GitHub : **Compare & pull request** → relire → **Merge**.
+The website reloads by itself every time a file changes.
 
 ---
 
-## 5. Où modifier quoi ?
+## 4. Change the project and push your changes
 
-| Je veux… | Fichier(s) |
+### The usual workflow
+
+```powershell
+git pull                      # 1. get the latest changes from the others
+# ... edit the files in VS Code ...
+git status                    # 2. see what changed
+git add .                     # 3. stage all the changed files
+git commit -m "Add plushie X" # 4. save a version with a clear message
+git push                      # 5. send it to GitHub
+```
+
+### To be allowed to `git push`
+
+- **The owner of the repository** can push directly.
+- **A teammate** must be added as a collaborator: on GitHub → *Settings* → *Collaborators* →
+  *Add people*. They accept the invitation received by e-mail.
+- **Anyone else** can make a *fork*, change their copy, then propose their changes with a
+  *Pull Request*.
+
+The first time, Git asks you to sign in to GitHub in a browser window (never paste a password in the
+terminal).
+
+### Working together without conflicts (recommended)
+
+```powershell
+git checkout -b my-change              # create a branch
+# ... edit, then add / commit ...
+git push -u origin my-change           # send the branch
+```
+
+Then on GitHub: **Compare & pull request** → review → **Merge**.
+
+---
+
+## 5. Where to change what
+
+| I want to… | File(s) |
 |---|---|
-| Ajouter / modifier une peluche (nom, prix, photo, catégorie) | [`src/app/data/catalogue.ts`](src/app/data/catalogue.ts) + la photo dans `public/images/peluches/` |
-| Changer l'apparence générale (couleurs, polices) | [`src/styles.scss`](src/styles.scss) |
-| Modifier une page | `src/app/pages/<page>/` (catalogue, product-detail, login, cart, orders, admin) |
-| Adapter le front à un changement de l'API | [`src/app/core/api-mapping.ts`](src/app/core/api-mapping.ts) (le seul fichier qui connaît le format de l'API) |
-| Modifier le faux backend du mode démo | `src/app/mock/` |
-| Passer du mode démo au vrai backend | `src/environments/environment*.ts` (`useMockBackend`) |
-| Configurer nginx (front) | [`deploy/nginx.conf`](deploy/nginx.conf) |
-| Bascule automatique de la base | [`deploy/ha/`](deploy/ha) |
+| Add / change a plushie (name, price, photo, category) | [`src/app/data/catalogue.ts`](src/app/data/catalogue.ts) + the photo in `public/images/peluches/` |
+| Change the general look (colours, fonts) | [`src/styles.scss`](src/styles.scss) |
+| Change a page | `src/app/pages/<page>/` (catalogue, product-detail, login, cart, orders, admin) |
+| Adapt the front-end to an API change | [`src/app/core/api-mapping.ts`](src/app/core/api-mapping.ts) (the only file that knows the API format) |
+| Change the fake back-end of the demo mode | `src/app/mock/` |
+| Switch between demo mode and the real back-end | `src/environments/environment*.ts` (`useMockBackend`) |
+| Configure nginx (front) | [`deploy/nginx.conf`](deploy/nginx.conf) |
+| Automatic database failover | [`deploy/ha/`](deploy/ha) |
 
-### Ajouter une peluche : exemple
+### Example: add a plushie
 
-1. Mettre la photo dans `public/images/peluches/ma-peluche.jpg`.
-2. Ajouter une ligne à la fin de `CATALOGUE` dans `src/app/data/catalogue.ts` :
+1. Put the photo in `public/images/peluches/my-plushie.jpg`.
+2. Add a line at the end of `CATALOGUE` in `src/app/data/catalogue.ts`:
 
    ```ts
-   p(192, 'ma-peluche', 'Peluche Ma Peluche', '🧸', 'Ours', 2500, 10, '#f6d1a8', '25 cm', 'Ma description.'),
+   p(192, 'my-plushie', 'My Plushie', '🧸', 'Bears', 2500, 10, '#f6d1a8', '25 cm', 'My description.'),
    ```
-   (id unique, nom du fichier photo sans `.jpg`, nom, emoji, catégorie, prix en DA, stock, couleur de fond, taille, description)
-3. En production : redéployer le site puis, dans **Administration**, cliquer sur
-   **Importer le catalogue** : la peluche est créée dans la base MariaDB.
+   (unique id, photo file name without `.jpg`, name, emoji, category, price in DA, stock, background colour, size, description)
+3. In production: redeploy the website, then in **Admin** click **Import catalogue**: the plushie is
+   created in the MariaDB database.
 
-> Le front retrouve les informations d'affichage (photo, catégorie, emoji) d'un produit de la base
-> **grâce à son nom** : un nom doit donc être unique.
+> The front-end finds the display information (photo, category, emoji) of a product from the
+> database **by its name**, so every name must be unique.
 
 ---
 
-## 6. Déployer sur l'infrastructure (Proxmox)
+## 6. Deploy on the infrastructure (Proxmox)
 
-### a) Le site (conteneur `front`)
+The full step-by-step guide is in [`infra/README.md`](infra/README.md). In short:
+
+### a) The website (`front` container)
 
 ```powershell
-npm run build       # version de production : vrai backend, faux backend désactivé
+npm run build       # production version: real back-end, fake back-end disabled
 ```
 
-Le résultat est dans `dist/peluche-shop/browser/`. Il faut copier son **contenu** dans
-`/usr/share/nginx/html/` du conteneur `front`, avec la configuration `deploy/nginx.conf`
-(`/etc/nginx/sites-available/pelucheland`), puis `systemctl reload nginx`.
+The result is in `dist/peluche-shop/browser/`. Copy its **content** into `/usr/share/nginx/html/`
+of the `front` container, with the configuration `deploy/nginx.conf`, then `systemctl reload nginx`.
 
-### b) Le backend (conteneurs `app1`, `app2`, `app3`)
+### b) The back-end (`app1`, `app2`, `app3` containers)
 
-Voir le dépôt du backend. Sur chaque serveur d'application : service systemd `backend` sur le port
-3000, configuration dans `/etc/backend.env` :
+On each application server: systemd service `backend` on port 3000, configuration in
+`/etc/backend.env`:
 
 ```ini
 ASPNETCORE_URLS=http://0.0.0.0:3000
-ConnectionStrings__MariaDb="Server=192.168.100.201;Port=3306;Database=online_shop;User=shop;Password=<mot de passe>;"
-Jwt__Secret=<le même secret long sur les 3 serveurs>
+ConnectionStrings__MariaDb="Server=192.168.100.201;Port=3306;Database=online_shop;User=shop;Password=<password>;"
+Jwt__Secret=<the same long secret on the 3 servers>
 ```
 
-### c) La base répliquée avec bascule automatique (`db1`, `db2`, `lb`)
+### c) The replicated database with automatic failover (`db1`, `db2`, `lb`)
 
-Tout est dans [`deploy/ha/`](deploy/ha) :
+Everything is in [`deploy/ha/`](deploy/ha):
 
-| Fichier | Rôle |
+| File | Role |
 |---|---|
-| `db-auto.sh` + `db-auto.service` | tourne sur db1 et db2 : si la principale ne répond plus 3 fois, la réplique se promeut ; une base qui revient redevient réplique toute seule |
-| `db-agent.sh` + `db-agent.socket` | répond `up` à HAProxy seulement si la base accepte les écritures |
-| `haproxy-db.cfg` | HAProxy port 3306 → toujours la base principale |
-| `install-ha.sh` | installe tout depuis l'hôte Proxmox (`bash install-ha.sh`) |
+| `db-auto.sh` + `db-auto.service` | runs on db1 and db2: if the primary does not answer 3 times, the replica promotes itself; a database that comes back becomes a replica by itself |
+| `db-agent.sh` + `db-agent.socket` | answers `up` to HAProxy only if the database accepts writes |
+| `haproxy-db.cfg` | HAProxy port 3306 → always the primary database |
+| `install-ha.sh` | installs everything from the Proxmox host (`bash install-ha.sh`) |
 
-> ⚠️ Les mots de passe présents dans ces scripts (`repl123`, `monitor123`, `shop123`…) sont des
-> **mots de passe de démonstration** pour un réseau local de TP. Changez-les pour tout autre usage.
+> ⚠️ The passwords in these scripts (`repl123`, `monitor123`, `shop123`…) are **demo passwords**
+> for a local lab network. Change them for any other use.
 
 ---
 
-## 7. Les 3 tests du sujet
+## 7. The 3 tests of the assignment
 
-| Test | Comment le faire | Résultat obtenu |
+| Test | How | Result |
 |---|---|---|
-| **Panne d'un serveur d'application** | éteindre `app2` dans Proxmox | HAProxy le retire en ~9 s, le site continue avec app1 + app3 ; il revient seul au redémarrage |
-| **Panne de la base principale** | éteindre la base principale | la réplique se promeut seule en ~15 s, les commandes continuent ; l'ancienne principale redevient réplique au retour |
-| **Répartition des requêtes** | *Administration → Serveurs → Envoyer 30 requêtes* | 10 / 10 / 10 entre app1, app2, app3 |
+| **Application server failure** | stop `app2` in Proxmox | HAProxy removes it in ~9 s, the site keeps working with app1 + app3; it comes back by itself when restarted |
+| **Primary database failure** | stop the primary database | the replica promotes itself in ~13 s, writes keep working; the old primary becomes a replica when it comes back |
+| **Load balancing** | *Admin → Servers → Send 30 test requests* | 10 / 10 / 10 between app1, app2, app3 |
 
-Page de statistiques HAProxy : <http://192.168.100.201:8404/stats>
+HAProxy statistics page: <http://192.168.100.201:8404/stats>
 
 ---
 
-## 8. Contenu du dépôt
+## 8. Repository content
 
 ```
 src/app/
-  core/          services (auth, panier, boutique…), intercepteurs, guards,
-                 api-mapping.ts (traduction API ⇄ front)
-  data/          catalogue.ts : les 191 peluches (infos d'affichage)
-  mock/          faux backend du mode démo (même API que le vrai)
+  core/          services (auth, cart, shop…), interceptors, guards,
+                 api-mapping.ts (API ⇄ front-end translation)
+  data/          catalogue.ts: the 191 plushies (display information)
+  mock/          fake back-end of the demo mode (same API as the real one)
   pages/         catalogue, product-detail, login, cart, orders, admin
-public/images/peluches/   photos des peluches (+ LISEZMOI.txt : sources)
-deploy/          nginx.conf + ha/ (bascule automatique de la base)
-kit-backend/     schéma SQL, données de test et guide remis à l'équipe backend
-docs/            documentation complémentaire
-API.md / API.pdf contrat d'API initial
+public/images/peluches/   plushie photos (+ LISEZMOI.txt: sources)
+backend/         ASP.NET Core back-end
+infra/           rebuild the Proxmox infrastructure
+deploy/          nginx.conf + ha/ (automatic database failover)
+kit-backend/     SQL schema, test data and guide given to the back-end team
+docs/            screenshots and extra documentation
+API.md / API.pdf initial API contract
 ```
 
 ---
 
-## 9. Crédits et limites
+## 9. Credits and limits
 
-- Les photos de peluches proviennent des boutiques officielles ou spécialisées (HoYoverse, Riot
-  Games, Blizzard, Youtooz, WEBTOON, Gund, Wild Republic, Pokémon Center via ichiba-japan…) :
-  voir [`public/images/peluches/LISEZMOI.txt`](public/images/peluches/LISEZMOI.txt). Ce sont des
-  œuvres protégées, utilisées **uniquement** pour ce projet universitaire non commercial.
-- Limites connues (à discuter dans le rapport) : bascule de la base en ~15 s (les outils
-  professionnels comme Galera ou MaxScale font mieux), risque de *split-brain* si le réseau entre
-  db1 et db2 est coupé, réplication asynchrone, images envoyées au backend stockées sur un seul
-  serveur d'application.
+- The plushie photos come from official or specialised shops (HoYoverse, Riot Games, Blizzard,
+  Youtooz, WEBTOON, Gund, Wild Republic, Pokémon Center via ichiba-japan…): see
+  [`public/images/peluches/LISEZMOI.txt`](public/images/peluches/LISEZMOI.txt). They are protected
+  works, used **only** for this non-commercial university project.
+- Known limits: database failover in ~13 s (professional tools such as Galera or MaxScale do
+  better), risk of *split-brain* if the network between db1 and db2 is cut, asynchronous
+  replication, a single HAProxy and a single Proxmox host.

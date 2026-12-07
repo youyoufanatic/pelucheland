@@ -35,14 +35,14 @@ export class ToastService {
 
 export function errorMessage(err: unknown): string {
   if (err instanceof HttpErrorResponse) {
-    if (err.status === 0) return 'Serveur injoignable. Réessayez dans un instant.';
+    if (err.status === 0) return 'Server unreachable. Please try again in a moment.';
     const msg = (err.error as { message?: string } | null)?.message;
     if (msg) return translateMessage(msg);
-    if (err.status === 401) return 'Identifiant ou mot de passe incorrect, ou session expirée.';
-    if (err.status === 403) return 'Accès réservé aux administrateurs.';
-    if (err.status === 404) return 'Élément introuvable.';
-    if (err.status >= 500) return `Le serveur a rencontré une erreur (${err.status}). Réessayez.`;
-    return `Erreur ${err.status}`;
+    if (err.status === 401) return 'Incorrect username or password, or session expired.';
+    if (err.status === 403) return 'Access restricted to administrators.';
+    if (err.status === 404) return 'Item not found.';
+    if (err.status >= 500) return `The server ran into an error (${err.status}). Please try again.`;
+    return `Error ${err.status}`;
   }
-  return 'Une erreur inattendue est survenue.';
+  return 'An unexpected error occurred.';
 }

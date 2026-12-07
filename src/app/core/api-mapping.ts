@@ -86,7 +86,7 @@ export function toProduct(p: ApiProduct): Product {
     description: p.description,
     price: Number(p.price),
     stock: p.stockQuantity,
-    category: info?.category ?? 'Peluches',
+    category: info?.category ?? 'Plushies',
     emoji: info?.emoji ?? '🧸',
     // Photo du catalogue en priorité : une image envoyée au backend n'est enregistrée
     // que sur le disque du serveur d'application qui a reçu l'envoi (voir README du projet).
@@ -152,7 +152,7 @@ export function toCart(c: ApiCart | null, products: ReadonlyMap<number, Product>
 export function toOrder(o: ApiOrder): Order {
   return {
     id: o.id,
-    reference: 'CMD-' + String(o.id).padStart(5, '0'),
+    reference: 'ORD-' + String(o.id).padStart(5, '0'),
     userId: 0,
     username: '',
     items: o.items.map((i) => ({
@@ -191,15 +191,15 @@ function asUtc(date: string): string {
 // ---------- Messages d'erreur du backend (en anglais) ----------
 
 const MESSAGES: [RegExp, (m: RegExpMatchArray) => string][] = [
-  [/^Invalid username or password/i, () => 'Identifiant ou mot de passe incorrect.'],
-  [/^Username '(.*)' is already taken/i, (m) => `Le nom d'utilisateur « ${m[1]} » est déjà pris.`],
+  [/^Invalid username or password/i, () => 'Incorrect username or password.'],
+  [/^Username '(.*)' is already taken/i, (m) => `The username "${m[1]}" is already taken.`],
   [/^Insufficient stock for '(.*)': requested (\d+), available (\d+)/i,
-    (m) => `Stock insuffisant pour « ${m[1]} » : ${m[3]} disponible(s), ${m[2]} demandé(s).`],
-  [/^Cart is empty/i, () => 'Votre panier est vide.'],
-  [/^Product (\d+) not found/i, () => "Cette peluche n'existe plus."],
-  [/^Quantity must be at least 1/i, () => 'La quantité doit être au moins 1.'],
-  [/^Price must be greater than 0/i, () => 'Le prix doit être supérieur à 0.'],
-  [/^An unexpected error occurred/i, () => 'Le serveur a rencontré une erreur. Réessayez dans un instant.'],
+    (m) => `Not enough stock for "${m[1]}": ${m[3]} available, ${m[2]} requested.`],
+  [/^Cart is empty/i, () => 'Your cart is empty.'],
+  [/^Product (\d+) not found/i, () => 'This plushie no longer exists.'],
+  [/^Quantity must be at least 1/i, () => 'Quantity must be at least 1.'],
+  [/^Price must be greater than 0/i, () => 'Price must be greater than 0.'],
+  [/^An unexpected error occurred/i, () => 'The server ran into an error. Please try again in a moment.'],
 ];
 
 export function translateMessage(message: string): string {

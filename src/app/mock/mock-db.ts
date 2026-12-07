@@ -50,8 +50,8 @@ export interface MockDb {
   nextOrderId: number;
 }
 
-// v9 : format identique à l'API du backend ASP.NET (changer la clé régénère la base de démo)
-const KEY = 'pelucheland-mock-db-v9';
+// v10 : catalogue en anglais (changer la clé régénère la base de démo)
+const KEY = 'pelucheland-mock-db-v10';
 
 function seedDb(): MockDb {
   return {

@@ -79,7 +79,7 @@ export class AdminPage {
       next: (r) => {
         this.importing.set(false);
         this.toast.success(
-          r.created ? `${r.created} peluche(s) ajoutée(s) à la base 🎉` : 'Le catalogue est déjà complet dans la base.',
+          r.created ? `${r.created} plush(es) added to the database 🎉` : 'The catalogue is already complete in the database.',
         );
         this.load();
       },
@@ -99,9 +99,9 @@ export class AdminPage {
       next: () => {
         this.testing.set(false);
         if (this.status.total() === 0) {
-          this.toast.show("Aucun en-tête X-Served-By reçu : ajoutez-le dans HAProxy (voir README).", 'error', 6000);
+          this.toast.show("No X-Served-By header received: add it in HAProxy (see README).", 'error', 6000);
         } else {
-          this.toast.success(`${n} requêtes envoyées au load balancer`);
+          this.toast.success(`${n} requests sent to the load balancer`);
         }
       },
       error: (e) => {
@@ -112,13 +112,13 @@ export class AdminPage {
   }
 
   protected exportCsv(): void {
-    const rows: (string | number)[][] = [['Référence', 'Date', 'Peluche', 'Quantité', 'Prix unitaire (DA)', 'Total ligne (DA)', 'Total commande (DA)']];
+    const rows: (string | number)[][] = [['Reference', 'Date', 'Plush', 'Quantity', 'Unit price (DA)', 'Line total (DA)', 'Order total (DA)']];
     for (const o of this.orders()) {
       for (const i of o.items) {
         rows.push([o.reference, o.createdAt, i.name, i.quantity, i.price, i.price * i.quantity, o.total]);
       }
     }
-    rows.push([], ['ID', 'Peluche', 'Catégorie', 'Prix (DA)', 'Stock restant', 'Vendus']);
+    rows.push([], ['ID', 'Plush', 'Category', 'Price (DA)', 'Stock left', 'Sold']);
     for (const p of this.products()) {
       rows.push([p.id, p.name, p.category, p.price, p.stock, this.soldByProduct()[p.id] ?? 0]);
     }
@@ -126,15 +126,15 @@ export class AdminPage {
     const blob = new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = `pelucheland-commandes-stock-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.download = `plushieland-orders-stock-${new Date().toISOString().slice(0, 10)}.csv`;
     a.click();
     URL.revokeObjectURL(a.href);
   }
 
   protected resetDemo(): void {
-    if (!confirm('Réinitialiser la base de démonstration (stock, commandes, comptes créés) ?')) return;
+    if (!confirm('Reset the demo database (stock, orders, created accounts)?')) return;
     resetDb();
-    this.toast.success('Base de démonstration réinitialisée');
+    this.toast.success('Demo database reset');
     this.load();
   }
 }

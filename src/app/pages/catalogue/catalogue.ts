@@ -29,11 +29,11 @@ export class CataloguePage {
   protected readonly adding = signal<number | null>(null);
 
   protected readonly search = signal('');
-  protected readonly category = signal('Toutes');
+  protected readonly category = signal('All');
   protected readonly sort = signal<SortKey>('populaire');
 
   protected readonly categories = computed(() => [
-    'Toutes',
+    'All',
     ...new Set(this.products().map((p) => p.category)),
   ]);
 
@@ -42,7 +42,7 @@ export class CataloguePage {
     const cat = this.category();
     const list = this.products().filter(
       (p) =>
-        (cat === 'Toutes' || p.category === cat) &&
+        (cat === 'All' || p.category === cat) &&
         (!q || normalize(p.name + ' ' + p.category + ' ' + p.description).includes(q)),
     );
     switch (this.sort()) {
@@ -51,7 +51,7 @@ export class CataloguePage {
       case 'prix-desc':
         return [...list].sort((a, b) => b.price - a.price);
       case 'nom':
-        return [...list].sort((a, b) => a.name.localeCompare(b.name, 'fr'));
+        return [...list].sort((a, b) => a.name.localeCompare(b.name, 'en'));
       default:
         return list;
     }
@@ -78,7 +78,7 @@ export class CataloguePage {
 
   protected add(p: Product): void {
     if (!this.auth.isLoggedIn()) {
-      this.toast.show('Connectez-vous pour ajouter des peluches au panier.');
+      this.toast.show('Log in to add plushies to your cart.');
       this.router.navigate(['/connexion'], { queryParams: { retour: '/catalogue' } });
       return;
     }
@@ -86,7 +86,7 @@ export class CataloguePage {
     this.cart.add(p.id, 1).subscribe({
       next: () => {
         this.adding.set(null);
-        this.toast.success(`${p.emoji} ${p.name} ajouté au panier`);
+        this.toast.success(`${p.emoji} ${p.name} added to cart`);
       },
       error: (e) => {
         this.adding.set(null);

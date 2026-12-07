@@ -1,8 +1,8 @@
 <section class="hero">
   <div>
-    <span class="tag">Nouvelle collection 🌸</span>
-    <h1>Trouvez la peluche qui fera fondre votre cœur</h1>
-    <p>Ours, licornes, lapins et dragons : des peluches toutes douces, livrées partout en Algérie.</p>
+    <span class="tag">New collection 🌸</span>
+    <h1>Find the plushie that will melt your heart</h1>
+    <p>Bears, unicorns, bunnies and dragons: super-soft plushies, delivered all over Algeria.</p>
   </div>
   <div class="hero-art" aria-hidden="true">
     <span>🦄</span><span>🧸</span><span>🐰</span>
@@ -13,15 +13,15 @@
   <input
     class="input search"
     type="search"
-    placeholder="🔍  Rechercher une peluche…"
+    placeholder="🔍  Search for a plushie…"
     [ngModel]="search()"
     (ngModelChange)="search.set($event)"
   />
-  <select class="input sort" [ngModel]="sort()" (ngModelChange)="sort.set($event)" aria-label="Trier">
-    <option value="populaire">Les plus populaires</option>
-    <option value="prix-asc">Prix croissant</option>
-    <option value="prix-desc">Prix décroissant</option>
-    <option value="nom">Nom (A → Z)</option>
+  <select class="input sort" [ngModel]="sort()" (ngModelChange)="sort.set($event)" aria-label="Sort">
+    <option value="populaire">Most popular</option>
+    <option value="prix-asc">Price: low to high</option>
+    <option value="prix-desc">Price: high to low</option>
+    <option value="nom">Name (A → Z)</option>
   </select>
 </section>
 
@@ -37,10 +37,10 @@
   <div class="card empty">
     <div class="big">😿</div>
     <p class="alert">{{ error() }}</p>
-    <button class="btn btn-primary" (click)="load()">Réessayer</button>
+    <button class="btn btn-primary" (click)="load()">Try again</button>
   </div>
 } @else {
-  <p class="muted small count">{{ filtered().length }} peluche(s)</p>
+  <p class="muted small count">{{ filtered().length }} plush(es)</p>
   <div class="grid">
     @for (p of filtered(); track p.id) {
       <article class="card product">
@@ -50,19 +50,19 @@
             <img class="photo" [class.contain]="p.imageFit === 'contain'" [src]="p.image" [alt]="p.name" loading="lazy" (error)="$any($event.target).classList.add('broken')" />
           }
           @if (p.stock === 0) {
-            <span class="ribbon">Épuisé</span>
+            <span class="ribbon">Sold out</span>
           } @else if (p.stock <= 5) {
-            <span class="ribbon warn">Plus que {{ p.stock }} !</span>
+            <span class="ribbon warn">Only {{ p.stock }} left!</span>
           }
         </a>
         <div class="body">
           <span class="tag">{{ p.category }}</span>
           <h3><a [routerLink]="['/peluche', p.id]">{{ p.name }}</a></h3>
-          <p class="muted small">{{ p.size }} · {{ p.stock }} en stock</p>
+          <p class="muted small">{{ p.size }} · {{ p.stock }} in stock</p>
           <div class="foot">
             <span class="price">{{ p.price | number: '1.0-0' }} DA</span>
             <button class="btn btn-primary btn-sm" [disabled]="p.stock === 0 || adding() === p.id" (click)="add(p)">
-              {{ adding() === p.id ? '…' : 'Ajouter' }}
+              {{ adding() === p.id ? '…' : 'Add' }}
             </button>
           </div>
         </div>
@@ -70,7 +70,7 @@
     } @empty {
       <div class="card empty full">
         <div class="big">🔎</div>
-        <p>Aucune peluche ne correspond à votre recherche.</p>
+        <p>No plushie matches your search.</p>
       </div>
     }
   </div>

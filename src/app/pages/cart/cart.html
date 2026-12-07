@@ -1,4 +1,4 @@
-<h1>Mon panier</h1>
+<h1>My cart</h1>
 
 @if (cart().items.length === 0) {
   @if (cartService.loading()) {
@@ -6,9 +6,9 @@
   } @else {
     <div class="card empty">
       <div class="big">🛒</div>
-      <h2>Votre panier est vide</h2>
-      <p class="muted">Nos peluches n'attendent que vous !</p>
-      <a routerLink="/catalogue" class="btn btn-primary">Découvrir le catalogue</a>
+      <h2>Your cart is empty</h2>
+      <p class="muted">Our plushies are waiting for you!</p>
+      <a routerLink="/catalogue" class="btn btn-primary">Browse the shop</a>
     </div>
   }
 } @else {
@@ -24,39 +24,39 @@
           </a>
           <div class="line-info">
             <a [routerLink]="['/peluche', line.product.id]" class="name">{{ line.product.name }}</a>
-            <span class="muted small">{{ line.product.price | number: '1.0-0' }} DA · {{ line.product.stock }} en stock</span>
+            <span class="muted small">{{ line.product.price | number: '1.0-0' }} DA · {{ line.product.stock }} in stock</span>
           </div>
           <div class="qty">
-            <button (click)="changeQty(line, -1)" [disabled]="busyLine() !== null || submitting()" aria-label="Moins">−</button>
+            <button (click)="changeQty(line, -1)" [disabled]="busyLine() !== null || submitting()" aria-label="Less">−</button>
             <span>{{ line.quantity }}</span>
             <button
               (click)="changeQty(line, 1)"
               [disabled]="busyLine() !== null || submitting() || line.quantity >= line.product.stock"
-              aria-label="Plus"
+              aria-label="More"
             >+</button>
           </div>
           <strong class="subtotal">{{ line.subtotal | number: '1.0-0' }} DA</strong>
-          <button class="remove" (click)="remove(line)" [disabled]="busyLine() !== null || submitting()" aria-label="Retirer">✕</button>
+          <button class="remove" (click)="remove(line)" [disabled]="busyLine() !== null || submitting()" aria-label="Remove">✕</button>
         </div>
       }
     </section>
 
     <aside class="card summary">
-      <h2>Récapitulatif</h2>
-      <div class="row"><span>Articles ({{ cart().count }})</span><span>{{ cart().total | number: '1.0-0' }} DA</span></div>
+      <h2>Summary</h2>
+      <div class="row"><span>Items ({{ cart().count }})</span><span>{{ cart().total | number: '1.0-0' }} DA</span></div>
       <div class="row">
-        <span>Livraison</span>
-        <span>{{ shipping() === 0 ? 'Offerte 🎁' : (shipping() | number: '1.0-0') + ' DA' }}</span>
+        <span>Shipping</span>
+        <span>{{ shipping() === 0 ? 'Free 🎁' : (shipping() | number: '1.0-0') + ' DA' }}</span>
       </div>
       @if (remainingForFree() > 0) {
-        <p class="hint">Plus que <strong>{{ remainingForFree() | number: '1.0-0' }} DA</strong> pour la livraison offerte !</p>
+        <p class="hint">Only <strong>{{ remainingForFree() | number: '1.0-0' }} DA</strong> more for free shipping!</p>
       }
       <div class="row total"><span>Total</span><span>{{ cart().total + shipping() | number: '1.0-0' }} DA</span></div>
 
       <button class="btn btn-primary btn-block" (click)="checkout()" [disabled]="submitting() || busyLine() !== null">
-        {{ submitting() ? 'Validation en cours…' : 'Confirmer la commande' }}
+        {{ submitting() ? 'Placing order…' : 'Place order' }}
       </button>
-      <p class="muted small secure">🔒 Le stock est vérifié par le serveur au moment de la validation.</p>
+      <p class="muted small secure">🔒 Stock is checked by the server when the order is placed.</p>
     </aside>
   </div>
 }

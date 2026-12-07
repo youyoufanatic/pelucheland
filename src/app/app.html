@@ -2,16 +2,16 @@
   <div class="container topbar-inner">
     <a routerLink="/catalogue" class="brand">
       <span class="brand-logo">🧸</span>
-      <span>Peluche<strong>Land</strong></span>
+      <span>Plushie <strong>Land</strong></span>
     </a>
 
     <nav class="nav">
-      <a routerLink="/catalogue" routerLinkActive="active">Catalogue</a>
+      <a routerLink="/catalogue" routerLinkActive="active">Shop</a>
       @if (auth.isLoggedIn()) {
-        <a routerLink="/commandes" routerLinkActive="active">Mes commandes</a>
+        <a routerLink="/commandes" routerLinkActive="active">My orders</a>
       }
       @if (auth.isAdmin()) {
-        <a routerLink="/admin" routerLinkActive="active">Administration</a>
+        <a routerLink="/admin" routerLinkActive="active">Admin</a>
       }
     </nav>
 
@@ -19,12 +19,12 @@
       <span
         class="server-chip"
         [class.down]="!status.healthy()"
-        title="Serveur d'application qui a traité la dernière requête"
+        title="Application server that handled the last request"
       >
-        <span class="dot"></span>{{ status.lastServer() ?? 'connexion…' }}
+        <span class="dot"></span>{{ status.lastServer() ?? 'connecting…' }}
       </span>
 
-      <a routerLink="/panier" class="cart-btn" aria-label="Mon panier">
+      <a routerLink="/panier" class="cart-btn" aria-label="My cart">
         🛒
         @if (cart.count() > 0) {
           <span class="badge">{{ cart.count() }}</span>
@@ -32,10 +32,10 @@
       </a>
 
       @if (auth.user(); as u) {
-        <span class="hello">Bonjour, <strong>{{ u.fullName }}</strong></span>
-        <button class="btn btn-ghost btn-sm" (click)="auth.logout()">Déconnexion</button>
+        <span class="hello">Hello, <strong>{{ u.fullName }}</strong></span>
+        <button class="btn btn-ghost btn-sm" (click)="auth.logout()">Log out</button>
       } @else {
-        <a routerLink="/connexion" class="btn btn-primary btn-sm">Se connecter</a>
+        <a routerLink="/connexion" class="btn btn-primary btn-sm">Log in</a>
       }
     </div>
   </div>
@@ -47,9 +47,9 @@
 
 <footer class="footer">
   <div class="container footer-inner">
-    <span>🧸 PelucheLand © {{ year }} — Plateforme de vente distribuée (M1-RSE) · Photos : <a href="https://unsplash.com" target="_blank" rel="noopener">Unsplash</a></span>
+    <span>🧸 Plushie Land © {{ year }} — Distributed e-commerce platform (M1-RSE) · Photos: <a href="https://unsplash.com" target="_blank" rel="noopener">Unsplash</a></span>
     @if (mock) {
-      <span class="muted">Mode démo : backend simulé dans le navigateur</span>
+      <span class="muted">Demo mode: backend simulated in the browser</span>
     }
   </div>
 </footer>

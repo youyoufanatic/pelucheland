@@ -44,7 +44,7 @@ export class ProductDetailPage implements OnInit {
     const p = this.product();
     if (!p) return;
     if (!this.auth.isLoggedIn()) {
-      this.toast.show('Connectez-vous pour ajouter des peluches au panier.');
+      this.toast.show('Log in to add plushies to your cart.');
       this.router.navigate(['/connexion'], { queryParams: { retour: `/peluche/${p.id}` } });
       return;
     }
@@ -52,7 +52,7 @@ export class ProductDetailPage implements OnInit {
     this.cart.add(p.id, this.qty()).subscribe({
       next: () => {
         this.adding.set(false);
-        this.toast.success(`${this.qty()} × ${p.name} ajouté(s) au panier`);
+        this.toast.success(`${this.qty()} × ${p.name} added to cart`);
         if (goToCart) this.router.navigate(['/panier']);
       },
       error: (e) => {

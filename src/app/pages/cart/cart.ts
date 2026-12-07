@@ -77,7 +77,7 @@ export class CartPage {
       next: (order) => {
         this.idempotencyKey = null;
         this.cartService.markEmpty();
-        this.toast.success(`Commande ${order.reference} confirmée ! 🎉`);
+        this.toast.success(`Order ${order.reference} confirmed! 🎉`);
         this.router.navigate(['/commandes'], { queryParams: { nouvelle: order.reference } });
       },
       error: (e: unknown) => {

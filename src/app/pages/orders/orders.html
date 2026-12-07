@@ -1,12 +1,12 @@
 <div class="head">
-  <h1>Mes commandes</h1>
-  <button class="btn btn-ghost btn-sm" (click)="load()">↻ Actualiser</button>
+  <h1>My orders</h1>
+  <button class="btn btn-ghost btn-sm" (click)="load()">↻ Refresh</button>
 </div>
 
 @if (error()) {
   <div class="card empty">
     <p class="alert">{{ error() }}</p>
-    <button class="btn btn-primary" (click)="load()">Réessayer</button>
+    <button class="btn btn-primary" (click)="load()">Try again</button>
   </div>
 } @else if (orders(); as list) {
   @for (o of list; track o.id) {
@@ -14,13 +14,13 @@
       <header>
         <div>
           <h2>{{ o.reference }}</h2>
-          <span class="muted small">Passée le {{ o.createdAt | date: "d MMMM y 'à' HH:mm" }}</span>
+          <span class="muted small">Placed on {{ o.createdAt | date: "MMMM d, y 'at' HH:mm" }}</span>
         </div>
         <div class="right">
           @if (o.reference === nouvelle()) {
-            <span class="new">Nouvelle ✨</span>
+            <span class="new">New ✨</span>
           }
-          <span class="status">{{ o.status === 'ANNULEE' ? 'Annulée' : o.status === 'EN_ATTENTE' ? 'En attente' : 'Confirmée' }}</span>
+          <span class="status">{{ o.status === 'ANNULEE' ? 'Cancelled' : o.status === 'EN_ATTENTE' ? 'Pending' : 'Confirmed' }}</span>
         </div>
       </header>
 
@@ -37,8 +37,8 @@
 
       <footer>
         <span class="muted small">
-          {{ itemCount(o) }} article(s)
-          @if (o.servedBy) { · traitée par <code>{{ o.servedBy }}</code> }
+          {{ itemCount(o) }} item(s)
+          @if (o.servedBy) { · handled by <code>{{ o.servedBy }}</code> }
         </span>
         <strong class="price">{{ o.total | number: '1.0-0' }} DA</strong>
       </footer>
@@ -46,9 +46,9 @@
   } @empty {
     <div class="card empty">
       <div class="big">📦</div>
-      <h2>Aucune commande pour le moment</h2>
-      <p class="muted">Votre première peluche vous attend.</p>
-      <a routerLink="/catalogue" class="btn btn-primary">Voir le catalogue</a>
+      <h2>No orders yet</h2>
+      <p class="muted">Your first plushie is waiting for you.</p>
+      <a routerLink="/catalogue" class="btn btn-primary">Browse the shop</a>
     </div>
   }
 } @else {

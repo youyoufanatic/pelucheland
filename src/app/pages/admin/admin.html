@@ -1,28 +1,28 @@
 <div class="head">
   <div>
-    <h1>Administration</h1>
-    <p class="muted">Suivi des commandes, du stock restant et de la répartition de charge.</p>
+    <h1>Admin</h1>
+    <p class="muted">Track orders, remaining stock and load balancing.</p>
   </div>
   <div class="head-actions">
-    <button class="btn btn-ghost btn-sm" (click)="load()">↻ Actualiser</button>
+    <button class="btn btn-ghost btn-sm" (click)="load()">↻ Refresh</button>
     <button class="btn btn-secondary btn-sm" (click)="exportCsv()" [disabled]="loading()">⬇ Export CSV</button>
     @if (mock) {
-      <button class="btn btn-danger btn-sm" (click)="resetDemo()">Réinitialiser la démo</button>
+      <button class="btn btn-danger btn-sm" (click)="resetDemo()">Reset demo</button>
     }
   </div>
 </div>
 
 <section class="kpis">
-  <div class="card kpi"><span>🧾</span><div><strong>{{ orders().length }}</strong><small>Commandes</small></div></div>
-  <div class="card kpi"><span>💰</span><div><strong>{{ revenue() | number: '1.0-0' }} DA</strong><small>Chiffre d'affaires</small></div></div>
-  <div class="card kpi"><span>🧸</span><div><strong>{{ unitsSold() }}</strong><small>Peluches vendues</small></div></div>
-  <div class="card kpi"><span>📦</span><div><strong>{{ totalStock() }}</strong><small>En stock · {{ lowStock() }} bas</small></div></div>
+  <div class="card kpi"><span>🧾</span><div><strong>{{ orders().length }}</strong><small>Orders</small></div></div>
+  <div class="card kpi"><span>💰</span><div><strong>{{ revenue() | number: '1.0-0' }} DA</strong><small>Revenue</small></div></div>
+  <div class="card kpi"><span>🧸</span><div><strong>{{ unitsSold() }}</strong><small>Plushies sold</small></div></div>
+  <div class="card kpi"><span>📦</span><div><strong>{{ totalStock() }}</strong><small>In stock · {{ lowStock() }} low</small></div></div>
 </section>
 
 <div class="tabs">
   <button [class.active]="tab() === 'stock'" (click)="tab.set('stock')">Stock</button>
-  <button [class.active]="tab() === 'commandes'" (click)="tab.set('commandes')">Toutes les commandes</button>
-  <button [class.active]="tab() === 'serveurs'" (click)="tab.set('serveurs')">Serveurs</button>
+  <button [class.active]="tab() === 'commandes'" (click)="tab.set('commandes')">All orders</button>
+  <button [class.active]="tab() === 'serveurs'" (click)="tab.set('serveurs')">Servers</button>
 </div>
 
 @if (loading()) {
@@ -35,21 +35,21 @@
       @if (products().length < catalogueSize) {
         <div class="card import">
           <div>
-            <strong>{{ products().length === 0 ? 'La base ne contient aucune peluche.' : 'Il manque des peluches dans la base.' }}</strong>
+            <strong>{{ products().length === 0 ? 'The database contains no plushies.' : 'Some plushies are missing from the database.' }}</strong>
             <p class="muted small">
-              {{ products().length }} / {{ catalogueSize }} peluches du catalogue sont enregistrées. L'import crée les
-              peluches manquantes (nom, description, prix, stock) avec <code>POST /api/products</code>.
+              {{ products().length }} / {{ catalogueSize }} catalogue plushies are stored. The import creates the
+              missing plushies (name, description, price, stock) with <code>POST /api/products</code>.
             </p>
           </div>
           <button class="btn btn-primary btn-sm" [disabled]="importing()" (click)="importCatalogue()">
-            {{ importing() ? 'Import en cours…' : 'Importer le catalogue' }}
+            {{ importing() ? 'Importing…' : 'Import catalogue' }}
           </button>
         </div>
       }
       <div class="card table-wrap">
         <table class="table">
           <thead>
-            <tr><th>Peluche</th><th>Catégorie</th><th>Prix</th><th>Vendus</th><th>Stock restant</th></tr>
+            <tr><th>Plush</th><th>Category</th><th>Price</th><th>Sold</th><th>Stock left</th></tr>
           </thead>
           <tbody>
             @for (p of products(); track p.id) {
@@ -63,7 +63,7 @@
                 </td>
               </tr>
             } @empty {
-              <tr><td colspan="5" class="muted center">Aucune peluche dans la base.</td></tr>
+              <tr><td colspan="5" class="muted center">No plushies in the database.</td></tr>
             }
           </tbody>
         </table>
@@ -74,13 +74,13 @@
       <div class="card table-wrap">
         <table class="table">
           <thead>
-            <tr><th>Référence</th><th>Date</th><th>Articles</th><th>Total</th></tr>
+            <tr><th>Reference</th><th>Date</th><th>Items</th><th>Total</th></tr>
           </thead>
           <tbody>
             @for (o of orders(); track o.id) {
               <tr>
                 <td><strong>{{ o.reference }}</strong></td>
-                <td>{{ o.createdAt | date: 'dd/MM/yyyy HH:mm' }}</td>
+                <td>{{ o.createdAt | date: 'MM/dd/yyyy HH:mm' }}</td>
                 <td>
                   @for (i of o.items; track i.productId) {
                     <span class="pill">{{ i.emoji }} {{ i.name }} × {{ i.quantity }}</span>
@@ -89,7 +89,7 @@
                 <td><strong>{{ o.total | number: '1.0-0' }} DA</strong></td>
               </tr>
             } @empty {
-              <tr><td colspan="4" class="muted center">Aucune commande enregistrée.</td></tr>
+              <tr><td colspan="4" class="muted center">No orders yet.</td></tr>
             }
           </tbody>
         </table>
@@ -100,17 +100,17 @@
       <div class="card servers">
         <div class="servers-head">
           <div>
-            <h2>Répartition des requêtes</h2>
+            <h2>Request distribution</h2>
             <p class="muted small">
-              Chaque réponse porte l'en-tête <code>X-Served-By</code>. Ce tableau compte les requêtes reçues depuis
-              l'ouverture de la page par serveur d'application.
+              Every response carries the <code>X-Served-By</code> header. This table counts the requests received
+              by each application server since the page was opened.
             </p>
           </div>
           <div class="head-actions">
             <button class="btn btn-primary btn-sm" [disabled]="testing()" (click)="testDistribution()">
-              {{ testing() ? 'Test en cours…' : 'Envoyer 30 requêtes de test' }}
+              {{ testing() ? 'Testing…' : 'Send 30 test requests' }}
             </button>
-            <button class="btn btn-ghost btn-sm" (click)="status.reset()">Remettre à zéro</button>
+            <button class="btn btn-ghost btn-sm" (click)="status.reset()">Reset</button>
           </div>
         </div>
 
@@ -121,9 +121,9 @@
             <span>{{ r.n }} req. · {{ r.pct }} %</span>
           </div>
         } @empty {
-          <p class="muted center">Aucune donnée. Lancez un test de répartition.</p>
+          <p class="muted center">No data yet. Run a distribution test.</p>
         }
-        <p class="muted small">Dernier serveur : <code>{{ status.lastServer() ?? '—' }}</code> · Total : {{ status.total() }} requête(s)</p>
+        <p class="muted small">Last server: <code>{{ status.lastServer() ?? '—' }}</code> · Total: {{ status.total() }} request(s)</p>
       </div>
     }
   }
