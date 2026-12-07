@@ -1,4 +1,4 @@
-# Les 3 tests du sujet (sur Proxmox)
+# Les 4 tests du sujet (sur Proxmox)
 
 L'architecture tourne dans des conteneurs **LXC Proxmox** :
 
@@ -122,6 +122,24 @@ for i in 103 104; do pct exec $i -- mysql online_shop -N -e "SELECT @@hostname, 
 → même nombre de commandes sur les deux.
 
 ---
+
+## Test 4 — Cohérence des commandes et du stock, même après une bascule
+
+Commande pour lire le stock et les commandes sur les **deux** bases (Shell de Proxmox) :
+
+```bash
+for ct in 103 104; do pct exec $ct -- mysql -N online_shop -e "SELECT @@hostname, IF(@@read_only=0,'PRIMARY','REPLICA'), (SELECT StockQuantity FROM Products WHERE Name='Eevee Plush'), (SELECT COUNT(*) FROM Orders)"; done
+```
+
+1. Noter le stock de l'Eevee Plush (12) : identique sur db1 et db2.
+2. Sur le site, commander **2 Eevee** → ORD-00001. Les deux bases affichent stock 10, 1 commande.
+3. `pct stop 103` (la base principale). Après ~14 s, db2 devient PRIMARY, toujours stock 10, 1 commande.
+4. Sur le site, commander **1 Eevee** → ORD-00002. db2 : stock 9, 2 commandes.
+5. `pct start 103`. db1 revient en **REPLICA** de db2 et rattrape la commande : stock 9, 2 commandes
+   sur les deux bases (`SHOW SLAVE STATUS` : Master_Host .206, Yes / Yes).
+
+**Résultat obtenu :** aucune commande perdue, 12 − 2 − 1 = 9 sur les deux bases. Dans « Mes commandes »,
+le client voit ORD-00001 et ORD-00002.
 
 ## Captures à mettre dans le rapport
 

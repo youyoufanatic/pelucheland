@@ -14,7 +14,7 @@
       <header>
         <div>
           <h2>{{ o.reference }}</h2>
-          <span class="muted small">Placed on {{ o.createdAt | date: "MMMM d, y 'at' HH:mm" }}</span>
+          <span class="muted small">Placed on {{ o.createdAt | date: "MMMM d, y 'at' HH:mm" : undefined : 'en-US' }}</span>
         </div>
         <div class="right">
           @if (o.reference === nouvelle()) {

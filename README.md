@@ -10,6 +10,15 @@ University project **M1-RSE** (University of Algiers): an online plush toy shop 
 The catalogue contains **191 plushies** in 14 categories (bears, bunnies, Genshin Impact, Pokémon,
 League of Legends, Overwatch, anime, webtoon…), each with its photo.
 
+## 👥 Team
+
+**M1 RSE · Section A · Group 3**
+
+- Rehab Youcef Mohamed El Amine
+- Rais Sami
+- Nacer Bey Anis
+- Rym Lemmouchi
+
 📄 **Final report:** [`Plushie_Land_Final_Report.pdf`](Plushie_Land_Final_Report.pdf)
 
 **Everything is in this repository:**
@@ -18,7 +27,7 @@ League of Legends, Overwatch, anime, webtoon…), each with its photo.
 |---|---|
 | `src/`, `public/` | the Angular website (front-end) |
 | [`backend/`](backend) | the .NET + MariaDB back-end (fixed copy of the [back-end team's repository](https://github.com/rryyyymmmmmmmm/OnlineShopAssignementBackend), see [`backend/CHANGEMENTS.md`](backend/CHANGEMENTS.md)) |
-| [`TESTS.md`](TESTS.md) | how to run **the 3 tests of the assignment** (app server failure, database failure, load balancing) |
+| [`TESTS.md`](TESTS.md) | how to run **the tests of the assignment** (app server failure, database failure, load balancing) |
 | [`infra/`](infra) | rebuild the **Proxmox** infrastructure from scratch (containers, HAProxy, app, db) |
 | [`deploy/`](deploy) | nginx configuration of the front + automatic database failover scripts |
 | [`docs/final-screenshots/`](docs/final-screenshots) | screenshots used in the report |
@@ -40,7 +49,7 @@ League of Legends, Overwatch, anime, webtoon…), each with its photo.
 4. [Change the project and push your changes](#4-change-the-project-and-push-your-changes)
 5. [Where to change what](#5-where-to-change-what)
 6. [Deploy on the infrastructure (Proxmox)](#6-deploy-on-the-infrastructure-proxmox)
-7. [The 3 tests of the assignment](#7-the-3-tests-of-the-assignment)
+7. [The 4 tests of the assignment](#7-the-4-tests-of-the-assignment)
 8. [Repository content](#8-repository-content)
 9. [Credits and limits](#9-credits-and-limits)
 
@@ -246,13 +255,14 @@ Everything is in [`deploy/ha/`](deploy/ha):
 
 ---
 
-## 7. The 3 tests of the assignment
+## 7. The 4 tests of the assignment
 
 | Test | How | Result |
 |---|---|---|
 | **Application server failure** | stop `app2` in Proxmox | HAProxy removes it in ~9 s, the site keeps working with app1 + app3; it comes back by itself when restarted |
 | **Primary database failure** | stop the primary database | the replica promotes itself in ~13 s, writes keep working; the old primary becomes a replica when it comes back |
 | **Load balancing** | *Admin → Servers → Send 30 test requests* | 10 / 10 / 10 between app1, app2, app3 |
+| **Orders and stock after a failover** | order 2 Eevee, stop the primary database, order 1 more, restart the old primary | both orders kept, stock 12 → 10 → 9, identical on db1 and db2; the old primary comes back as a replica |
 
 HAProxy statistics page: <http://192.168.100.201:8404/stats>
 
